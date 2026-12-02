@@ -1256,34 +1256,6 @@ const LAUDOS = {
   },
 };
 
-const LAUDO_POR_DATA = {
-  "26/02/2024": ["sangue-2024-02-26"],
-  "27/05/2024": ["sangue-2024-05-27"],
-  "05/08/2025": ["sangue-2025-08-05", "eco-2025-08-05"],
-  "08/09/2025": ["sangue-2025-09-08", "ret-2025-09-08"],
-  "05/09/2025": ["sangue-2025-09-05", "us-2025-09-05"],
-  "08/10/2025": ["sangue-2025-10-08"],
-  "04/11/2025": ["sangue-2025-11-04"],
-  "25/02/2026": ["sangue-2026-02-25", "us-2026-02-25", "feno-2026-02-25"],
-  "13/10/2026": ["sangue-2026-10-13", "rx-2026-10-13"],
-  "27/10/2026": ["sangue-2026-10-27"],
-  "18/11/2026": ["sangue-2026-11-18"],
-};
-const LAUDO_CURTO = {
-  "sangue-2025-08-05": "Sangue",
-  "eco-2025-08-05": "Ecocardiograma",
-  "sangue-2025-09-08": "Hemograma",
-  "ret-2025-09-08": "Reticulócitos",
-  "sangue-2025-09-05": "Sangue",
-  "us-2025-09-05": "Ultrassom",
-  "sangue-2026-02-25": "Sangue",
-  "us-2026-02-25": "Ultrassom",
-  "feno-2026-02-25": "Fenobarbital",
-  "sangue-2026-10-13": "Sangue",
-  "rx-2026-10-13": "Raio-X",
-};
-const DATA_CURTA = { "05/09": "05/09/2025", "08/09": "08/09/2025", "08/10": "08/10/2025" };
-
 function markLaudoDates() {
   document.querySelectorAll(".laudo-link").forEach((btn) => {
     const on = btn.dataset.id === pinId;
@@ -1300,32 +1272,6 @@ function laudoButton(id, label) {
     "aria-expanded": String(pinId === id),
     on: { click: (e) => { e.stopPropagation(); openLaudo(id, true); } },
   }, label);
-}
-
-function laudoLinks(date) {
-  const ids = LAUDO_POR_DATA[date] || [];
-  return ids.map((id) => laudoButton(id, ids.length === 1 ? "Abrir laudo" : "Abrir laudo · " + LAUDO_CURTO[id]));
-}
-
-function withLaudoLinks(text) {
-  if (typeof text !== "string") return text;
-  const re = /\d{2}\/\d{2}\/\d{4}|\d{2}\/\d{2}(?!\/)/g;
-  const parts = [];
-  let last = 0;
-  let any = false;
-  let m;
-  while ((m = re.exec(text))) {
-    const token = m[0];
-    const full = token.length === 5 ? DATA_CURTA[token] : token;
-    if (!full || !LAUDO_POR_DATA[full]) continue;
-    any = true;
-    if (m.index > last) parts.push(text.slice(last, m.index));
-    parts.push(token, ...laudoLinks(full));
-    last = m.index + token.length;
-  }
-  if (!any) return text;
-  if (last < text.length) parts.push(text.slice(last));
-  return el("span", {}, parts);
 }
 
 function openLaudo(id, focusClose) {
@@ -1454,8 +1400,7 @@ function viewCorrelacoes() {
       ["Fosfatase alcalina pedida", "Acima da faixa nas sete medições: 335, 157, 1.237, 221, 1.158, 284 e 1.734", "7 de 7"],
       ["Albumina de 2,0 g/dL ou menos", "Hemoglobina entre 13,5 e 14,4 em 26/02/2024, 05/08/2025 e 08/10/2025. Em 05/09/2025 a albumina é 1,9 com hemoglobina 5,8", "3 de 4"],
     ],
-    "Contagem só nas coletas em que os dois marcadores existem.",
-    true
+    "Contagem só nas coletas em que os dois marcadores existem."
   );
   const fa = simpleTable(
     ["Data", "Fosfatase", "ALT", "GGT", "Albumina", "Hemoglobina"],
@@ -1468,8 +1413,7 @@ function viewCorrelacoes() {
       ["13/10/2026", "284, acima", "50, na faixa", "—", "2,4, na faixa", "9,7"],
       ["27/10/2026", "1.734, acima", "381, acima", "—", "2,74, na faixa", "7,9"],
     ],
-    "As sete dosagens de fosfatase alcalina. O trio ALT, fosfatase e GGT só fecha em 25/02/2026.",
-    true
+    "As sete dosagens de fosfatase alcalina. O trio ALT, fosfatase e GGT só fecha em 25/02/2026."
   );
   const anemias = simpleTable(
     ["", "05/09/2025", "08/09/2025", "13/10/2026", "27/10/2026", "18/11/2026"],
@@ -1488,27 +1432,26 @@ function viewCorrelacoes() {
       ["Albumina", "1,9, baixa", "não pedida", "2,4, na faixa", "2,74, na faixa", "não pedida"],
       ["Ureia", "50, na faixa", "não pedida", "43, na faixa", "105, acima", "não pedida"],
     ],
-    "As cinco hemoglobinas abaixo de 10 g/dL. O pacote ao redor muda de uma data para a outra.",
-    true
+    "As cinco hemoglobinas abaixo de 10 g/dL. O pacote ao redor muda de uma data para a outra."
   );
   return el("div", { class: "org" }, [
     el("h3", {}, "Proteína alta e anemia"),
     el("p", {}, "Treze coletas. A parcial tira o índice da data."),
-    listaLaudo([
+    lista([
       "Hemoglobina × PPT: r = −0,48, posto −0,53, parcial −0,43.",
       "Hemácias × PPT: r = −0,41, posto −0,61, parcial −0,34.",
       "Sem 18/11/2026, o r da hemoglobina com a PPT sobe para −0,72. Nesse dia a hemoglobina é 8,8 g/dL e a PPT é 7,4 g/dL, dentro de 6–8.",
       "Nas outras quatro hemoglobinas abaixo de 10, a PPT vai de 9,4 a 11.",
     ]),
     el("p", { class: "sub" }, "Creatinina, nove pares"),
-    listaLaudo([
+    lista([
       "Com a PPT: r = +0,55, posto +0,51, parcial +0,75.",
       "Com as hemácias o posto é −0,77. A parcial cai para −0,04. Essa ordem acompanha o calendário e some quando se tira o tempo.",
     ]),
     regras,
     el("p", { class: "note" }, "Hemácias, hemoglobina e hematócrito andam juntos por construção (r de 0,96 a 0,98). Segmentados acompanham os leucócitos (r = 0,98)."),
     el("h3", {}, "Fosfatase é o fundo contínuo"),
-    listaLaudo([
+    lista([
       "A fosfatase alcalina está acima da faixa nas sete vezes em que foi pedida.",
       "Nas sete duplas com ALT: r = +0,82, posto +0,60, parcial +0,77.",
       "Esse r se apoia em 27/10/2026, ALT 381 com fosfatase 1.734. Sem esse dia, o r cai para +0,62.",
@@ -1520,24 +1463,24 @@ function viewCorrelacoes() {
     anemias,
     el("h3", {}, "O que aparece e não vira regra"),
     el("p", { class: "sub" }, "Leucócitos"),
-    listaLaudo([
+    lista([
       "Passam de 16.000 em dois dias: 17.100 em 05/09/2025, com segmentados 13.338, e 18.700 em 08/10/2025, com segmentados 16.269.",
       "Nas outras onze coletas ficam dentro da faixa.",
       "Bastonetes acima da faixa só em 05/09/2025 e 08/09/2025.",
       "Eosinófilos zeram em 05/09, 08/09 e 08/10 de 2025.",
     ]),
     el("p", { class: "sub" }, "Plaquetas"),
-    listaLaudo([
+    lista([
       "55 mil em 05/09/2025, 110 mil em 08/09, 111 mil em 08/10 e 128 mil em 18/11/2026.",
       "Em 27/10/2026, com hemoglobina 7,9, as plaquetas estão em 320 mil.",
     ]),
     el("p", { class: "sub" }, "Ureia"),
-    listaLaudo([
+    lista([
       "Sai da faixa uma vez: 105 mg/dL em 27/10/2026, teto 60.",
       "Nas outras seis dosagens fica dentro, inclusive 50 em 05/09/2025, no pior hematócrito.",
       "O posto com as hemácias é −0,96 em sete pares. Isso não vira regra: seis dos sete valores estão dentro da referência do próprio laudo.",
     ]),
-    listaLaudo([
+    lista([
       "O fenobarbital de 9,3 mcg/mL segue sendo a única dosagem abaixo da faixa, em 25/02/2026.",
       "O baço está aumentado nos cinco ultrassons.",
     ]),
@@ -1548,10 +1491,6 @@ function viewCorrelacoes() {
 
 function lista(items, cls) {
   return el("ul", cls ? { class: cls } : {}, items.map((t) => el("li", {}, t)));
-}
-
-function listaLaudo(items) {
-  return el("ul", {}, items.map((t) => el("li", {}, withLaudoLinks(t))));
 }
 
 function bloco(titulo, kids) {
@@ -1809,12 +1748,11 @@ function viewPossibilidades() {
   ]);
 }
 
-function simpleTable(headers, rows, caption, linkDates) {
-  const cell = (c) => (linkDates && typeof c === "string" ? withLaudoLinks(c) : c);
+function simpleTable(headers, rows, caption) {
   return el("table", {}, [
-    el("caption", {}, linkDates ? withLaudoLinks(caption) : caption),
-    el("thead", {}, el("tr", {}, headers.map((h) => el("th", {}, cell(h))))),
-    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", {}, cell(c)))))),
+    el("caption", {}, caption),
+    el("thead", {}, el("tr", {}, headers.map((h) => el("th", {}, h)))),
+    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", {}, c))))),
   ]);
 }
 
