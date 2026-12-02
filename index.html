@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laila — exames</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #efeae2;
+    --paper: #faf7f2;
+    --ink: #1c1915;
+    --muted: #6d655c;
+    --line: #ddd4c8;
+    --accent: #1e4a38;
+    --accent-soft: #e5efe9;
+    --warn: #8a5a12;
+    --warn-bg: #f8ecd4;
+    --danger: #8c2f2c;
+    --danger-bg: #f6e2df;
+    --ok: #1e4a38;
+    --shadow-line: #cfc6b8;
+    --serif: "Iowan Old Style", Palatino, "Palatino Linotype", Georgia, serif;
+    --sans: "Avenir Next", "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141210;
+      --paper: #1e1b17;
+      --ink: #f4efe8;
+      --muted: #b7aea3;
+      --line: #3c362f;
+      --accent: #9dceB4;
+      --accent-soft: #243028;
+      --warn: #e4c48a;
+      --warn-bg: #3a301c;
+      --danger: #f0b0aa;
+      --danger-bg: #3d2422;
+      --ok: #9dceb4;
+      --shadow-line: #4a433a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 22px 64px; }
+  header.top { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; border-bottom: 1px solid var(--ink); padding-bottom: 16px; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 42px; line-height: 1; margin: 0; letter-spacing: -0.03em; }
+  .who { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  .lede { max-width: 62ch; margin: 18px 0 0; padding-left: 18px; }
+  .lede li { margin: 4px 0; }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 22px 0 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .metric { padding: 12px 14px 14px 0; }
+  .metric + .metric { border-left: 1px solid var(--line); padding-left: 14px; }
+  .metric b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 500; letter-spacing: -0.02em; }
+  .metric span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .metric.danger b { color: var(--danger); }
+  .metric.warn b { color: var(--warn); }
+  nav.views { display: flex; gap: 6px; margin: 22px 0 14px; flex-wrap: wrap; }
+  nav.views button, .chip {
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 999px;
+    padding: 6px 12px;
+    color: var(--muted);
+  }
+  nav.views button[aria-selected="true"], .chip[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .legend button { display: inline-flex; align-items: center; gap: 6px; }
+  .legend button[aria-pressed="false"] { opacity: 0.55; }
+  .swatch { width: 9px; height: 9px; border-radius: 50%; background: var(--swatch); flex: 0 0 auto; }
+  .legend button[aria-pressed="false"] .swatch { background: var(--line); }
+  table { width: 100%; border-collapse: collapse; background: var(--paper); }
+  caption { text-align: left; caption-side: bottom; color: var(--muted); font-size: 12px; padding-top: 8px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.02em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.sheet { min-width: 980px; }
+  table.sheet thead th { position: sticky; top: 0; background: var(--paper); z-index: 2; }
+  table.sheet th:first-child, table.sheet td:first-child {
+    position: sticky; left: 0; background: var(--paper); z-index: 1; min-width: 168px;
+    box-shadow: 1px 0 0 var(--line);
+  }
+  table.sheet thead th:first-child { z-index: 3; }
+  table.sheet tr.group td { background: var(--bg); color: var(--muted); font-size: 12px; font-weight: 650; letter-spacing: 0.06em; text-transform: uppercase; }
+  table.sheet tr.group td:first-child { background: var(--bg); }
+  table.sheet td.w { background: var(--warn-bg); color: var(--warn); font-weight: 650; }
+  table.sheet td.d { background: var(--danger-bg); color: var(--danger); font-weight: 650; }
+  .note { color: var(--muted); font-size: 13px; max-width: 78ch; }
+  p.sub { font-weight: 650; margin: 14px 0 4px; max-width: 78ch; }
+  ul.note, footer ul { margin: 6px 0 14px; padding-left: 18px; max-width: 78ch; }
+  ul.note li, footer li { margin: 4px 0; }
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .chart {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    padding: 12px 12px 8px;
+  }
+  .chart h3 { margin: 0 0 4px; font-size: 15px; font-weight: 650; }
+  .chart p { margin: 8px 0 0; color: var(--muted); font-size: 13px; min-height: 20px; }
+  .chart svg { width: 100%; height: auto; display: block; cursor: pointer; }
+  html.zoom-open, html.zoom-open body { overflow: hidden; }
+  .zoom {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(28, 25, 21, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .zoom-card {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    width: calc(100vw - 32px);
+    padding: 14px 16px 10px;
+  }
+  .zoom-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .zoom-card h3 { font-family: var(--serif); font-weight: 500; font-size: 28px; line-height: 1.1; margin: 0; }
+  .zoom-card svg { width: 100%; height: calc(100vh - 150px); min-height: 360px; display: block; }
+  .zoom-card p { margin: 8px 0 0; color: var(--muted); min-height: 20px; }
+  .zoom-card button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .org h3 { font-family: var(--serif); font-weight: 500; font-size: 22px; margin: 22px 0 8px; }
+  .org h4 { font-size: 12px; font-weight: 650; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .org p { max-width: 78ch; }
+  .org ul { margin: 8px 0 0; padding-left: 18px; max-width: 78ch; }
+  .org li { margin: 4px 0; }
+  .date-head { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
+  button.laudo-link {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin-left: 8px;
+    font: inherit;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .date-head button.laudo-link { margin-left: 0; }
+  button.laudo-link.on { font-weight: 650; }
+  .laudo-pop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(28, 25, 21, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 16px;
+  }
+  .laudo-card {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    width: min(78ch, calc(100vw - 32px));
+    max-height: calc(100vh - 40px);
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px 14px;
+  }
+  .laudo-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+  .laudo-card h3 { font-family: var(--serif); font-weight: 500; font-size: 26px; line-height: 1.15; margin: 0; }
+  .laudo-body { overflow: auto; margin-top: 12px; min-height: 0; }
+  .laudo-body p { max-width: 78ch; margin: 0 0 10px; }
+  .laudo-card button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; max-width: 78ch; }
+  @media (max-width: 860px) {
+    .metrics, .charts { grid-template-columns: 1fr; }
+    .metric + .metric { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); }
+    h1 { font-size: 34px; }
+    header.top { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Laila</h1>
+      <p class="who">SRD · fêmea · preta · castrada · nascida por volta de abril de 2015</p>
+    </div>
+    <p class="who">Laudos de outubro de 2023 a novembro de 2026</p>
+  </header>
+  <ul class="lede">
+    <li>Hemoglobina 5,8 g/dL em 05/09/2025 e 7,9 g/dL em 27/10/2026.</li>
+    <li>Fosfatase alcalina 1.734 U/L em 27/10/2026.</li>
+    <li>Em 18/11/2026 a hemoglobina segue em 8,8 g/dL. A proteína plasmática volta a 7,4 g/dL.</li>
+  </ul>
+  <section class="metrics" aria-label="Marcas da série">
+    <div class="metric danger"><b>5,8 g/dL</b><span>Hemoglobina em 05/09/2025</span></div>
+    <div class="metric danger"><b>1.734 U/L</b><span>Fosfatase alcalina em 27/10/2026</span></div>
+    <div class="metric warn"><b>9,3 mcg/mL</b><span>Fenobarbital abaixo da faixa</span></div>
+    <div class="metric"><b>11,4 kg</b><span>Peso em 27/10/2026</span></div>
+  </section>
+  <nav class="views" aria-label="Visões">
+    <button type="button" data-view="planilha" aria-selected="true">Planilha de sangue</button>
+    <button type="button" data-view="curvas">Curvas</button>
+    <button type="button" data-view="correlacoes">Correlações</button>
+    <button type="button" data-view="orgaos">Coração e abdome</button>
+    <button type="button" data-view="possibilidades">Possibilidades</button>
+  </nav>
+  <div id="app"></div>
+  <footer>
+    <p>Amarelo está fora da referência impressa naquele laudo.</p>
+    <p>Vermelho marca hemoglobina abaixo de 10 g/dL, enzima várias vezes acima do teto, albumina 1,40 g/dL ou fenobarbital abaixo da faixa.</p>
+    <p>A referência de idoso da Rede Animale é mais estreita que a dos laudos de 2024. Hemoglobina 13,5 g/dL fica amarela em outubro de 2025 porque o piso dali é 14.</p>
+    <ul>
+      <li>O hemograma de 28/07/2025 é da Branca, outra cadela, e ficou de fora.</li>
+      <li>O PDF do laudo de ressonância de 15/03/2024 não tem texto extraível.</li>
+      <li>Em 13/10/2023 a Pathos registrou sexo macho. De dezembro de 2023 em diante os laudos dizem fêmea.</li>
+    </ul>
+    <p>Transcrição e confronto dos laudos. A conclusão clínica é do veterinário que examina a Laila.</p>
+  </footer>
+</div>
+<script>
+const DATES = [
+  ["2023-10-13", "13/10/23"],
+  ["2024-02-26", "26/02/24"],
+  ["2024-05-27", "27/05/24"],
+  ["2025-08-05", "05/08/25"],
+  ["2025-09-05", "05/09/25"],
+  ["2025-09-08", "08/09/25"],
+  ["2025-09-13", "13/09/25"],
+  ["2025-10-08", "08/10/25"],
+  ["2025-11-04", "04/11/25"],
+  ["2026-02-25", "25/02/26"],
+  ["2026-10-13", "13/10/26"],
+  ["2026-10-27", "27/10/26"],
+  ["2026-11-18", "18/11/26"],
+];
+
+const SHEETS = {
+  vermelho: [
+    ["Hemácias, milhões/µL", ["6,40", "6,60", "7,22", "6,64", ["2,47", "d"], ["3,93", "d"], ["4,59", "d"], ["5,60", "w"], "6,50", "5,89", ["5,12", "w"], ["3,21", "d"], ["3,43", "d"]]],
+    ["Hemoglobina, g/dL", ["13,2", "13,7", "16,0", "14,4", ["5,8", "d"], ["9,5", "d"], ["11,5", "w"], ["13,5", "w"], "14,8", "14,5", ["9,7", "d"], ["7,9", "d"], ["8,8", "d"]]],
+    ["Hematócrito, %", ["41", "40", "46", "43", ["15", "d"], ["25", "d"], ["30", "w"], ["36", "w"], "40", "38", ["32", "w"], ["24", "d"], ["27", "w"]]],
+    ["VCM, fL", ["64,1", "60,6", "63,7", "64,8", "63,0", "66,0", "65,8", "63,0", ["61,6", "w"], "65,2", ["62,1", "w"], "74,8", ["78,7", "w"]]],
+    ["CHCM", ["32,2", "34,3", "34,8", "33,5", ["37", "w"], ["37", "w"], ["38,0", "w"], ["38", "w"], ["37", "w"], ["37,7", "w"], ["30,5", "w"], "32,9", "32,6"]],
+    ["RDW, %", [null, "14,0", "14,0", ["10,7", "w"], "13,5", "14,5", "13,7", "15,0", "14,6", "13,9", "15,3", ["18,3", "w"], null]],
+    ["Proteína total, g/dL", [["9,0", "w"], "8,0", "7,4", ["8,2", "w"], ["10,0", "w"], ["9,8", "w"], ["9,4", "w"], ["9,1", "w"], ["8,8", "w"], ["9,4", "w"], ["11,0", "d"], ["9,4", "w"], "7,4"]],
+    ["Reticulócitos, %", [null, null, null, null, null, ["6,6", "d"], null, null, null, null, null, "2,35", null]],
+    ["Reticulócitos, /µL", [null, null, null, null, null, ["259.773", "d"], null, null, null, null, null, "141.240", null]],
+  ],
+  branco: [
+    ["Leucócitos, /µL", ["11.100", "9.300", "8.930", "10.700", ["17.100", "w"], "11.900", "8.500", ["18.700", "w"], "10.300", "10.600", "8.600", "15.460", "8.500"]],
+    ["Bastonetes, /µL", ["0", "0", "0", "0", ["342", "w"], ["238", "w"], "85", "0", null, null, "86", "0", "0"]],
+    ["Segmentados, /µL", ["7.548", "6.882", "5.805", "8.025", ["13.338", "w"], "9.520", "6.460", ["16.269", "w"], "8.240", "8.586", "6.880", ["13.605", "w"], "6.970"]],
+    ["Eosinófilos, /µL", ["1.110", "651", "714", "428", ["0", "w"], ["0", "w"], "255", ["0", "w"], null, "106", "258", "155", "340"]],
+    ["Linfócitos, /µL", ["2.220", "1.581", "1.875", "2.247", "3.078", "1.547", "1.615", "2.431", "2.060", "1.802", "1.032", ["773", "w"], "1.020"]],
+    ["Monócitos, /µL", ["222", "186", "536", ["0", "w"], "342", "119", ["85", "w"], ["0", "w"], null, "106", "344", "928", "170"]],
+    ["Basófilos, /µL", ["0", "0", "0", "0", "0", ["476", "d"], "0", "0", null, null, "0", "0", "0"]],
+    ["Plaquetas, /µL", ["276.000", ["810.000", "w"], "345.000", "451.000", ["55.000", "w"], ["110.000", "w"], "301.000", ["111.000", "w"], "392.000", "404.000", "280.000", "320.000", ["128.000", "w"]]],
+  ],
+  bio: [
+    ["ALT, U/L", ["27", "59", "59", "36", ["105", "w"], null, null, ["145", "w"], null, ["291,8", "d"], "50,3", ["381", "d"], ["114", "w"]]],
+    ["Fosfatase alcalina, U/L", [null, ["335", "w"], ["157", "w"], null, ["1.237", "d"], null, null, ["221", "w"], null, ["1.157,8", "d"], ["283,7", "w"], ["1.734", "d"], null]],
+    ["GGT, U/L", [null, null, null, null, null, null, null, "3", null, ["29", "d"], null, null, null]],
+    ["Albumina, g/dL", [null, ["2,0", "w"], null, ["1,40", "d"], ["1,9", "w"], null, null, ["2,0", "w"], null, "2,7", "2,4", "2,74", null]],
+    ["Creatinina, mg/dL", ["0,66", "0,60", "0,50", "0,70", "0,80", null, null, "1,10", null, "1,00", ["1,50", "w"], null, "1,21"]],
+    ["Ureia, mg/dL", [null, "29", "26,2", null, "50", null, null, "42", null, "31,7", "43,3", ["105", "w"], null]],
+    ["Glicose, mg/dL", [null, "73", null, null, null, null, null, null, null, null, null, "101", null]],
+    ["Colesterol, mg/dL", [null, "252", null, null, null, null, null, null, null, null, null, ["406", "w"], null]],
+    ["Triglicérides, mg/dL", [null, ["154", "w"], null, null, null, null, null, null, null, null, null, ["205", "w"], null]],
+  ],
+};
+
+const state = {
+  view: "planilha",
+  chartMode: "item",
+  on: new Set(["hb", "ppt"]),
+};
+let pinId = null;
+
+const app = document.getElementById("app");
+
+function el(tag, attrs, kids) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === "class") node.className = v;
+    else if (k === "on" && v && typeof v === "object") {
+      for (const [ev, fn] of Object.entries(v)) node.addEventListener(ev, fn);
+    } else if (k === "style" && v && typeof v === "object") {
+      for (const [sk, sv] of Object.entries(v)) node.style.setProperty(sk, sv);
+    } else node.setAttribute(k, v === true ? "" : String(v));
+  }
+  for (const kid of kids == null ? [] : [].concat(kids)) {
+    if (kid == null || kid === false) continue;
+    node.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return node;
+}
+
+function fmt(iso) {
+  const [y, m, d] = iso.split("-");
+  return d + "/" + m + "/" + y;
+}
+
+function fmtNum(v) {
+  const digits = String(v).includes(".") ? String(v).split(".")[1].length : 0;
+  return Number(v).toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+function parseCell(raw) {
+  if (raw == null) return { t: "—", tone: "" };
+  if (Array.isArray(raw)) return { t: raw[0], tone: raw[1] };
+  return { t: String(raw), tone: "" };
+}
+
+function setView(view) {
+  closeLaudo();
+  state.view = view;
+  for (const btn of document.querySelectorAll("nav.views button")) {
+    btn.setAttribute("aria-selected", String(btn.dataset.view === view));
+  }
+  render();
+}
+
+function render() {
+  closeZoom();
+  const y = window.scrollY;
+  const x = window.scrollX;
+  const prevView = app.dataset.view || "";
+  app.dataset.view = state.view;
+  const views = { planilha: viewSheet, curvas: viewCharts, correlacoes: viewCorrelacoes, orgaos: viewOrgans, possibilidades: viewPossibilidades };
+  app.replaceChildren((views[state.view] || viewSheet)());
+  if (prevView === state.view) window.scrollTo(x, y);
+}
+
+function viewSheet() {
+  const groups = [["Série vermelha", SHEETS.vermelho], ["Série branca", SHEETS.branco], ["Bioquímica", SHEETS.bio]];
+  const head = el("tr", {}, [
+    el("th", {}, "Analito"),
+    ...DATES.map(([, label]) => el("th", { class: "num" }, label)),
+  ]);
+  const body = el("tbody");
+  for (const [title, rows] of groups) {
+    body.append(el("tr", { class: "group" }, [el("td", {}, title), ...DATES.map(() => el("td"))]));
+    for (const [name, values] of rows) {
+      body.append(el("tr", {}, [
+        el("td", {}, name),
+        ...values.map((raw) => {
+          const c = parseCell(raw);
+          return el("td", { class: "num " + c.tone, title: c.tone === "d" ? "Bem fora da referência deste laudo" : c.tone === "w" ? "Fora da referência deste laudo" : "" }, c.t);
+        }),
+      ]));
+    }
+  }
+  const table = el("table", { class: "sheet" }, [
+    el("caption", {}, "Resultados de sangue da Laila por data de coleta. Traço: exame não pedido. A última coluna é a coleta mais recente."),
+    el("thead", {}, head),
+    body,
+  ]);
+  const notes = el("div", {}, [
+    el("p", { class: "note sub" }, "Como alguns números entraram na grade"),
+    lista([
+      "Em 05/08/2025 os percentuais do diferencial fecham 100% e os absolutos fecham 10.700. Os monócitos entram como 0.",
+      "Em 05/09/2025 o prontuário escreve «mil/µL» também nos leucócitos 17.100, cuja referência é 6.000–16.000. A soma do diferencial fecha 17.100. As plaquetas entram como 55.000/µL.",
+      "Em 25/02/2026 o laudo imprime plaquetas como 404 mil/µL diante da referência 175.000–550.000, sem comentário de agregado.",
+      "Os outros hemogramas da mesma clínica escrevem a contagem por extenso. A soma dos leucócitos daquela página fecha em 10.600. A célula usa 404.000/µL.",
+    ], "note"),
+    el("p", { class: "note sub" }, "Fora desta grade"),
+    lista([
+      "Em 16/12/2023, colesterol 275 mg/dL (dentro de 111–312) e triglicérides 423 mg/dL (teto 133), amostra lipêmica.",
+      "Fenobarbital: 25 mcg/mL em 20/12/2023, 19 em 25/01/2025 e 9,3 em 25/02/2026.",
+    ], "note"),
+  ]);
+  return el("div", {}, [table, notes]);
+}
+
+const AXIS = [
+  ["2023-10-13", "13/10/23"],
+  ["2023-12-20", "20/12/23"],
+  ["2024-02-26", "26/02/24"],
+  ["2024-02-29", "29/02/24"],
+  ["2024-05-27", "27/05/24"],
+  ["2025-01-25", "25/01/25"],
+  ["2025-08-05", "05/08/25"],
+  ["2025-09-05", "05/09/25"],
+  ["2025-09-08", "08/09/25"],
+  ["2025-09-13", "13/09/25"],
+  ["2025-10-04", "04/10/25"],
+  ["2025-10-08", "08/10/25"],
+  ["2025-11-04", "04/11/25"],
+  ["2026-02-25", "25/02/26"],
+  ["2026-10-13", "13/10/26"],
+  ["2026-10-17", "17/10/26"],
+  ["2026-10-27", "27/10/26"],
+  ["2026-11-18", "18/11/26"],
+];
+
+function alongDates(values) {
+  const byDate = {};
+  DATES.forEach(([iso], i) => { byDate[iso] = values[i]; });
+  return AXIS.map(([iso]) => Object.prototype.hasOwnProperty.call(byDate, iso) ? byDate[iso] : undefined);
+}
+
+function alongMap(map) {
+  return AXIS.map(([iso]) => Object.prototype.hasOwnProperty.call(map, iso) ? map[iso] : undefined);
+}
+
+const CURVES = [
+  { id: "hb", name: "Hemoglobina", unit: "g/dL", color: "#8c2f2c", values: alongDates([13.2, 13.7, 16, 14.4, 5.8, 9.5, 11.5, 13.5, 14.8, 14.5, 9.7, 7.9, 8.8]) },
+  { id: "ht", name: "Hematócrito", unit: "%", color: "#c46b4a", values: alongDates([41, 40, 46, 43, 15, 25, 30, 36, 40, 38, 32, 24, 27]) },
+  { id: "rbc", name: "Hemácias", unit: "milhões/µL", color: "#a33b4a", values: alongDates([6.4, 6.6, 7.22, 6.64, 2.47, 3.93, 4.59, 5.6, 6.5, 5.89, 5.12, 3.21, 3.43]) },
+  { id: "ppt", name: "PPT", unit: "g/dL", color: "#1e4a38", values: alongDates([9, 8, 7.4, 8.2, 10, 9.8, 9.4, 9.1, 8.8, 9.4, 11, 9.4, 7.4]) },
+  { id: "wbc", name: "Leucócitos", unit: "/µL", color: "#2f6f62", values: alongDates([11100, 9300, 8930, 10700, 17100, 11900, 8500, 18700, 10300, 10600, 8600, 15460, 8500]) },
+  { id: "plt", name: "Plaquetas", unit: "/µL", color: "#5b4b8a", values: alongDates([276000, 810000, 345000, 451000, 55000, 110000, 301000, 111000, 392000, 404000, 280000, 320000, 128000]) },
+  { id: "alt", name: "ALT", unit: "U/L", color: "#8a5a12", values: alongDates([27, 59, 59, 36, 105, null, null, 145, null, 291.8, 50.3, 381, 114]) },
+  { id: "fa", name: "Fosfatase alcalina", unit: "U/L", color: "#b45309", values: alongDates([null, 335, 157, null, 1237, null, null, 221, null, 1157.8, 283.7, 1734, null]) },
+  { id: "ggt", name: "GGT", unit: "U/L", color: "#9a6b2f", values: alongDates([null, null, null, null, null, null, null, 3, null, 29, null, null, null]) },
+  { id: "alb", name: "Albumina", unit: "g/dL", color: "#3d6b8a", values: alongDates([null, 2, null, 1.4, 1.9, null, null, 2, null, 2.7, 2.4, 2.74, null]) },
+  { id: "creat", name: "Creatinina", unit: "mg/dL", color: "#245c6b", values: alongDates([0.66, 0.6, 0.5, 0.7, 0.8, null, null, 1.1, null, 1, 1.5, null, 1.21]) },
+  { id: "urea", name: "Ureia", unit: "mg/dL", color: "#4f6b24", values: alongDates([null, 29, 26.2, null, 50, null, null, 42, null, 31.7, 43.3, 105, null]) },
+  { id: "glic", name: "Glicose", unit: "mg/dL", color: "#6b245c", values: alongDates([null, 73, null, null, null, null, null, null, null, null, null, 101, null]) },
+  { id: "col", name: "Colesterol", unit: "mg/dL", color: "#7a4e2d", values: alongDates([null, 252, null, null, null, null, null, null, null, null, null, 406, null]) },
+  { id: "trig", name: "Triglicérides", unit: "mg/dL", color: "#4e3d7a", values: alongDates([null, 154, null, null, null, null, null, null, null, null, null, 205, null]) },
+  { id: "feno", name: "Fenobarbital", unit: "mcg/mL", color: "#8c5a2f", values: alongMap({ "2023-12-20": 25, "2025-01-25": 19, "2026-02-25": 9.3 }) },
+  { id: "peso", name: "Peso", unit: "kg", color: "#3f4a55", values: alongMap({ "2024-02-29": 10, "2025-08-05": 12.5, "2025-09-05": 11.3, "2025-10-04": 11.4, "2026-02-25": 12.6, "2026-10-13": 11.7, "2026-10-17": 11.6, "2026-10-27": 11.4 }) },
+];
+
+const SCALE = {
+  hb: [4, 18], ht: [10, 50], rbc: [2, 8], ppt: [6, 12], wbc: [0, 20000], plt: [0, 900000],
+  alt: [0, 450], fa: [0, 1900], ggt: [0, 40], alb: [1, 3.6], creat: [0.4, 1.7], urea: [0, 120],
+  glic: [50, 120], col: [100, 450], trig: [0, 250], feno: [0, 45], peso: [9, 14],
+};
+const TONES = {
+  hb: { "2025-09-05": "d", "2025-09-08": "d", "2025-09-13": "w", "2025-10-08": "w", "2026-10-13": "d", "2026-10-27": "d", "2026-11-18": "d" },
+  ht: { "2025-09-05": "d", "2025-09-08": "d", "2025-09-13": "w", "2025-10-08": "w", "2026-10-13": "w", "2026-10-27": "d", "2026-11-18": "w" },
+  rbc: { "2025-09-05": "d", "2025-09-08": "d", "2025-09-13": "d", "2025-10-08": "w", "2026-10-13": "w", "2026-10-27": "d", "2026-11-18": "d" },
+  ppt: { "2023-10-13": "w", "2025-08-05": "w", "2025-09-05": "w", "2025-09-08": "w", "2025-09-13": "w", "2025-10-08": "w", "2025-11-04": "w", "2026-02-25": "w", "2026-10-13": "d", "2026-10-27": "w" },
+  wbc: { "2025-09-05": "w", "2025-10-08": "w" },
+  plt: { "2024-02-26": "w", "2025-09-05": "w", "2025-09-08": "w", "2025-10-08": "w", "2026-11-18": "w" },
+  alt: { "2025-09-05": "w", "2025-10-08": "w", "2026-02-25": "d", "2026-10-27": "d", "2026-11-18": "w" },
+  fa: { "2024-02-26": "w", "2024-05-27": "w", "2025-09-05": "d", "2025-10-08": "w", "2026-02-25": "d", "2026-10-13": "w", "2026-10-27": "d" },
+  ggt: { "2026-02-25": "d" },
+  alb: { "2024-02-26": "w", "2025-08-05": "d", "2025-09-05": "w", "2025-10-08": "w" },
+  creat: { "2026-10-13": "w" },
+  urea: { "2026-10-27": "w" },
+  col: { "2026-10-27": "w" },
+  trig: { "2024-02-26": "w", "2026-10-27": "w" },
+  feno: { "2026-02-25": "d" },
+};
+
+function itemPoints(spec) {
+  const inDates = new Set(DATES.map(([iso]) => iso));
+  const tones = TONES[spec.id] || {};
+  const pts = [];
+  AXIS.forEach(([iso, label], i) => {
+    const v = spec.values[i];
+    if (!inDates.has(iso) && (v == null || Number.isNaN(v))) return;
+    if (v === undefined) return;
+    pts.push({ label, iso, value: v == null ? null : v, tone: tones[iso] || "" });
+  });
+  return pts;
+}
+
+let zoomReturn = null;
+let zoomKey = null;
+let zoomWheel = null;
+
+function openZoom(title, makeSvg) {
+  const back = document.activeElement;
+  closeZoom();
+  const read = el("p", {}, "Passe o cursor sobre um ponto.");
+  const size = { w: Math.max(640, window.innerWidth - 64), h: Math.max(360, window.innerHeight - 170) };
+  const svg = makeSvg(read, size);
+  svg.setAttribute("preserveAspectRatio", "none");
+  const closeBtn = el("button", { type: "button", class: "chip", on: { click: closeZoom } }, "Fechar");
+  const card = el("div", { class: "zoom-card", role: "dialog", "aria-modal": "true", "aria-label": title }, [
+    el("div", { class: "zoom-bar" }, [el("h3", {}, title), closeBtn]),
+    svg,
+    read,
+  ]);
+  const scrim = el("div", { class: "zoom" });
+  scrim.append(card);
+  scrim.addEventListener("click", (e) => { if (e.target === scrim) closeZoom(); });
+  zoomReturn = back;
+  zoomKey = (e) => { if (e.key === "Escape") { e.preventDefault(); closeZoom(); } };
+  zoomWheel = (e) => { e.preventDefault(); };
+  document.addEventListener("keydown", zoomKey);
+  document.addEventListener("wheel", zoomWheel, { passive: false });
+  document.body.append(scrim);
+  document.documentElement.classList.add("zoom-open");
+  closeBtn.focus();
+}
+
+function closeZoom() {
+  const scrim = document.querySelector("body > .zoom");
+  if (!scrim) return;
+  scrim.remove();
+  document.documentElement.classList.remove("zoom-open");
+  document.removeEventListener("keydown", zoomKey);
+  document.removeEventListener("wheel", zoomWheel);
+  zoomKey = null;
+  zoomWheel = null;
+  const back = zoomReturn;
+  zoomReturn = null;
+  if (back && typeof back.focus === "function") back.focus();
+}
+
+function armZoom(svg, title, makeSvg) {
+  svg.tabIndex = 0;
+  const open = (e) => {
+    e.preventDefault();
+    openZoom(title, makeSvg);
+  };
+  svg.addEventListener("click", open);
+  svg.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") open(e);
+  });
+}
+
+function viewCharts() {
+  const modes = el("div", { class: "legend", role: "group", "aria-label": "Modo das curvas" }, [
+    ["item", "Por item"],
+    ["select", "Selecionar"],
+  ].map(([id, label]) => el("button", {
+    type: "button", class: "chip", "aria-pressed": String((state.chartMode || "item") === id),
+    on: { click: () => { state.chartMode = id; render(); } },
+  }, label)));
+  const body = (state.chartMode || "item") === "select" ? viewSelect() : viewByItem();
+  return el("div", {}, [modes, body]);
+}
+
+function viewByItem() {
+  const box = el("div", { class: "charts" });
+  for (const spec of CURVES) {
+    const read = el("p", {}, "Passe o cursor sobre um ponto.");
+    const [yMin, yMax] = SCALE[spec.id];
+    const pts = itemPoints(spec);
+    const svg = drawOne(spec, pts, yMin, yMax, read);
+    armZoom(svg, spec.name, (bigRead, size) => drawOne(spec, pts, yMin, yMax, bigRead, size));
+    box.append(el("figure", { class: "chart" }, [
+      el("h3", {}, spec.name),
+      svg,
+      read,
+    ]));
+  }
+  return el("div", {}, [
+    box,
+    el("p", { class: "note" }, "Cada gráfico usa a unidade do marcador. Amarelo e vermelho seguem a referência daquele laudo. Um buraco é um exame que não foi pedido, e o traço não atravessa o buraco. Clique no desenho para ver maior."),
+  ]);
+}
+
+function viewSelect() {
+  const legend = el("div", { class: "legend", role: "group", "aria-label": "Indicadores no gráfico" }, CURVES.map((spec) => {
+    const on = state.on.has(spec.id);
+    return el("button", {
+      type: "button", class: "chip", "aria-pressed": String(on),
+      on: { click: () => { on ? state.on.delete(spec.id) : state.on.add(spec.id); render(); } },
+    }, [el("span", { class: "swatch", style: { "--swatch": spec.color } }), spec.name]);
+  }));
+  const read = el("p", {}, state.on.size ? "Passe o cursor sobre um ponto." : "Ligue um indicador para desenhar a curva.");
+  const visible = CURVES.filter((spec) => state.on.has(spec.id));
+  const svg = drawChart(visible, read);
+  const title = visible.length ? visible.map((spec) => spec.name).join(", ") : "Nenhuma série ligada";
+  armZoom(svg, title, (bigRead, size) => drawChart(CURVES.filter((spec) => state.on.has(spec.id)), bigRead, size));
+  return el("div", {}, [
+    legend,
+    el("figure", { class: "chart" }, [svg, read]),
+    el("p", { class: "note" }, "Cada curva usa a própria escala, do menor ao maior valor dela. A altura não compara unidades. Um buraco é um exame que não foi pedido, e o traço não atravessa o buraco. Clique no desenho para ver maior."),
+  ]);
+}
+
+function drawOne(spec, pts, yMin, yMax, read, size) {
+  const big = !!size;
+  const w = big ? size.w : 640, h = big ? size.h : 210;
+  const font = big ? 16 : 11;
+  const pad = big ? { l: 78, r: 24, t: 28, b: 48 } : { l: 58, r: 14, t: 16, b: 28 };
+  const dot = big ? 7 : 4.5;
+  const hitR = big ? 16 : 12;
+  const stroke = big ? 3 : 2;
+  const innerW = w - pad.l - pad.r;
+  const innerH = h - pad.t - pad.b;
+  const xAt = (i) => pad.l + (pts.length === 1 ? innerW / 2 : (i / (pts.length - 1)) * innerW);
+  const yAt = (v) => pad.t + (1 - (v - yMin) / (yMax - yMin)) * innerH;
+  const svg = svgRoot(w, h, spec.name + " ao longo do tempo, em " + spec.unit);
+  const node = svgNode();
+  for (let g = 0; g <= 3; g++) {
+    const val = yMin + ((yMax - yMin) * g) / 3;
+    const y = yAt(val);
+    svg.append(node("line", { x1: pad.l, x2: w - pad.r, y1: y, y2: y, stroke: "var(--line)", "stroke-width": "1" }));
+    const label = node("text", { x: pad.l - 8, y: y + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": String(font) });
+    label.textContent = formatTick(val);
+    svg.append(label);
+  }
+  if (spec.id === "feno") {
+    const y = yAt(15);
+    svg.append(node("line", { x1: pad.l, x2: w - pad.r, y1: y, y2: y, stroke: "var(--warn)", "stroke-dasharray": "4 4", "stroke-width": "1.5" }));
+  }
+  let seg = [];
+  function flush() {
+    if (seg.length > 1) svg.append(node("polyline", { points: seg.join(" "), fill: "none", stroke: "var(--accent)", "stroke-width": String(stroke) }));
+    seg = [];
+  }
+  pts.forEach((p, i) => {
+    if (p.value == null || Number.isNaN(p.value)) flush();
+    else seg.push(xAt(i) + "," + yAt(p.value));
+  });
+  flush();
+  pts.forEach((p, i) => {
+    const x = xAt(i);
+    const lab = node("text", { x, y: h - 10, "text-anchor": "middle", fill: "var(--muted)", "font-size": String(font) });
+    lab.textContent = p.label.replace("/25", "").replace("/26", "").replace("/24", "").replace("/23", "");
+    if (big || pts.length <= 8 || i % 2 === 0 || i === pts.length - 1) svg.append(lab);
+    if (p.value == null || Number.isNaN(p.value)) return;
+    const color = p.tone === "d" ? "var(--danger)" : p.tone === "w" ? "var(--warn)" : "var(--accent)";
+    const pointText = fmt(p.iso) + " · " + spec.name + " · " + fmtNum(p.value) + " " + spec.unit;
+    const say = () => { read.textContent = pointText; };
+    const c = node("circle", { cx: x, cy: yAt(p.value), r: String(dot), fill: color });
+    const hit = node("circle", { cx: x, cy: yAt(p.value), r: String(hitR), fill: "transparent", tabindex: "0", role: "img", "aria-label": pointText });
+    hit.addEventListener("pointerenter", say);
+    hit.addEventListener("focus", say);
+    svg.append(c, hit);
+  });
+  const unit = node("text", { x: w - pad.r, y: big ? 22 : 12, "text-anchor": "end", fill: "var(--muted)", "font-size": String(font) });
+  unit.textContent = spec.unit + (spec.id === "feno" ? " · piso 15" : "");
+  svg.append(unit);
+  return svg;
+}
+
+function svgRoot(w, h, label) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label);
+  return svg;
+}
+
+function svgNode() {
+  const ns = "http://www.w3.org/2000/svg";
+  return function node(name, attrs) {
+    const eln = document.createElementNS(ns, name);
+    for (const [k, v] of Object.entries(attrs)) eln.setAttribute(k, v);
+    return eln;
+  };
+}
+
+function formatTick(v) {
+  if (Math.abs(v) >= 1000) return Math.round(v).toLocaleString("pt-BR");
+  if (Number.isInteger(v)) return String(v);
+  return (Math.round(v * 10) / 10).toFixed(1).replace(".", ",");
+}
+
+function drawChart(series, read, size) {
+  const big = !!size;
+  const w = big ? size.w : 920, h = big ? size.h : 280;
+  const font = big ? 16 : 11;
+  const pad = big ? { l: 52, r: 20, t: 28, b: 48 } : { l: 36, r: 12, t: 16, b: 32 };
+  const dot = big ? 7 : 4.5;
+  const hitR = big ? 16 : 11;
+  const stroke = big ? 3 : 2;
+  const innerW = w - pad.l - pad.r;
+  const innerH = h - pad.t - pad.b;
+  const n = AXIS.length;
+  const xAt = (i) => pad.l + (n === 1 ? innerW / 2 : (i / (n - 1)) * innerW);
+  const yAt = (t) => pad.t + (1 - t) * innerH;
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Curvas dos indicadores ligados, cada uma na própria escala");
+  const ns = "http://www.w3.org/2000/svg";
+  function node(name, attrs) {
+    const eln = document.createElementNS(ns, name);
+    for (const [k, v] of Object.entries(attrs)) eln.setAttribute(k, v);
+    return eln;
+  }
+  for (const g of [0, 1]) {
+    const y = yAt(g);
+    svg.append(node("line", { x1: pad.l, x2: w - pad.r, y1: y, y2: y, stroke: "var(--line)", "stroke-width": "1" }));
+    const label = node("text", { x: pad.l - 6, y: y + 4, "text-anchor": "end", fill: "var(--muted)", "font-size": String(font) });
+    label.textContent = g === 1 ? "máx" : "mín";
+    svg.append(label);
+  }
+  AXIS.forEach(([, label], i) => {
+    const lab = node("text", { x: xAt(i), y: h - 12, "text-anchor": "middle", fill: "var(--muted)", "font-size": String(big ? 14 : 10) });
+    lab.textContent = label.replace("/25", "").replace("/26", "").replace("/24", "").replace("/23", "");
+    svg.append(lab);
+  });
+  for (const spec of series) {
+    const nums = spec.values.filter((v) => v != null && !Number.isNaN(v));
+    const min = Math.min(...nums);
+    const max = Math.max(...nums);
+    const yOf = (v) => yAt(max === min ? 0.5 : (v - min) / (max - min));
+    let seg = [];
+    function flush() {
+      if (seg.length > 1) svg.append(node("polyline", { points: seg.join(" "), fill: "none", stroke: spec.color, "stroke-width": String(stroke) }));
+      seg = [];
+    }
+    spec.values.forEach((v, i) => {
+      if (v === undefined) return;
+      if (v == null || Number.isNaN(v)) flush();
+      else seg.push(xAt(i) + "," + yOf(v));
+    });
+    flush();
+    spec.values.forEach((v, i) => {
+      if (v == null || Number.isNaN(v)) return;
+      const say = () => { read.textContent = fmt(AXIS[i][0]) + " · " + spec.name + " · " + fmtNum(v) + " " + spec.unit; };
+      const c = node("circle", { cx: xAt(i), cy: yOf(v), r: String(dot), fill: spec.color });
+      const hit = node("circle", { cx: xAt(i), cy: yOf(v), r: String(hitR), fill: "transparent", tabindex: "0", role: "img", "aria-label": fmt(AXIS[i][0]) + ", " + spec.name + ", " + fmtNum(v) + " " + spec.unit });
+      hit.addEventListener("pointerenter", say);
+      hit.addEventListener("focus", say);
+      svg.append(c, hit);
+    });
+  }
+  return svg;
+}
+const LAUDOS = {
+  "eco-2024-02-29": {
+    group: "coracao",
+    name: "Ecocardiograma",
+    date: "29/02/2024",
+    pars: [
+      "Peso: 10 kg. FC: 152 bpm. Ritmo: sinusal.",
+      "VE, funções e paredes. Diâmetro ventricular esquerdo em diástole: 3,5 cm. Diâmetro ventricular esquerdo em sístole: 2,4 cm. Fração de encurtamento: 31%. Fração de ejeção (Teicholz): 60%. Espessura diastólica do septo: 0,7 cm. Espessura diastólica da parede livre: 0,5 cm.",
+      "Válvas semilunares. Diâmetro da válvula aórtica: 1,6 cm. Morfologia e funcionamento valvar aórtico: normal. Velocidade de fluxo aórtico: normal. Morfologia e funcionamento valvar pulmonar: normal. Velocidade de fluxo pulmonar: normal.",
+      "Válva átrio ventricular esquerda e átrio esquerdo. Diâmetro do átrio esquerdo: 2,7 cm. Morfologia e funcionamento valvar: espessamento, ins discreta. Relação átrio esquerdo/aorta: 1,72. Velocidade onda E: 83 cm/s. Velocidade onda A: 70 cm/s. Relação E/A: 1,18. Triv: 69 ms. Relação E/Triv: 1,19. Velocidade onda E´: 10 cm/s. Relação E/E´: 8,4.",
+      "Válva átrio ventricular direita e átrio direito. Átrio direito: normal. Morfologia e funcionamento valvar: ins discreta. Gradiente de regurgitação tricúspide: 34 mmHg.",
+      "VD, funções e paredes. Espessura das paredes: normal. Ventrículo direito: normal.",
+      "Conclusões. Espessamento e insuficiência discreta valvar mitral sem repercussão hemodinâmica (sugestivo de doença valvar crônica mitral). Espessamento e insuficiência discreta valvar tricúspide sem repercussão hemodinâmica (sugestivo de doença crônica valvar tricúspide). Hipetrofia excêntrica do ventrículo esquerdo.",
+    ],
+  },
+  "eco-2025-08-05": {
+    group: "coracao",
+    name: "Ecodopplercardiograma",
+    date: "05/08/2025",
+    pars: [
+      "Peso: 12,5 kg. Frequência cardíaca: 139 bat/min. Ritmo: regular.",
+      "Valvas atrioventriculares. Mitral: insuficiente e espessada. Tricúspide: insuficiente e espessada. Valvas semilunares. Aórtica: normal. Pulmonar: normal. Pericárdio: normal.",
+      "Aorta: 1,65 cm (normal). Átrio esquerdo: 2,37 cm (normal). Relação AE/AO: 1,44 (normal). Átrio direito: normal. TAPSE: 1,5 cm, normal.",
+      "Modo M (método de Teicholz), ventrículo esquerdo. Septo interventricular: 0,85 cm (normal). Parede livre: 0,6 cm (normal). Diâmetro diastólico: 3,84 cm (normal). VE normalizado: 1,8 (normal). Diâmetro sistólico: 2,56 cm (normal). Fração de encurtamento: 33,3% (normal). Fração de ejeção: 62,7% (normal).",
+      "Doppler. Velocidade máxima do fluxo aórtico: 125,1 cm/s. Gradiente: 6,26 mmHg. Velocidade máxima do fluxo pulmonar: 71,8 cm/s. Gradiente: 2,06 mmHg. Velocidade máxima da onda E: 99,78 cm/s. Velocidade máxima da onda A: 86,58 cm/s. Relação E/A: 1,15. TRIV: 54 ms. E/TRIV: 1,84.",
+      "Doppler tecidual mitral, ânulo lateral mitral. Velocidade máxima onda S’: 14,9 cm/s. Velocidade máxima onda E’: 11,7 cm/s. Velocidade máxima onda A’: 8,6 cm/s.",
+      "Observações. Presença de fluxo sistólico turbulento no interior do átrio esquerdo (insuficiência valvar mitral moderada) com ausência de remodelamento atrial ou ventricular esquerdo. Presença de fluxo sistólico turbulento no interior do átrio direito (insuficiência valvar tricúspide leve) com diferença de pressão máxima entre VD-AD de 6,48 mmHg. Fluxo transmitral e tecidual mitral com padrão de relaxamento predominantemente normal. Função sistólica ventricular esquerda preservada em repouso.",
+      "Conclusão. Sinais sugestíveis de doença degenerativa valvar mitral e tricúspide com ausência de repercussão hemodinâmica e sinais de baixa probabilidade de hipertensão pulmonar. Recomenda-se acompanhamento ecocardiográfico a cada 6-8 meses.",
+      "Exame realizado em equipamento Sansung HS30.",
+    ],
+  },
+  "eco-2026-10-14": {
+    group: "coracao",
+    name: "Ecocardiograma",
+    date: "14/10/2026",
+    pars: [
+      "Peso: 11,7 kg. Frequência cardíaca: 101 bpm. Ritmo: regular.",
+      "Avaliação bidimensional. Mitral: espessada e insuficiente. Tricúspide: insuficiente. Aórtica: normal. Pulmonar: normal. Pericárdio: normal. Aorta: 13,03 mm. Átrio esquerdo: 20,26 mm. Relação AE/Ao: 1,55 (referência < 1,6). Átrio direito, análise subjetiva: normal. Relação AP/Ao: 0,86 (referência < 1,0).",
+      "Modo M, ventrículo esquerdo (Teicholz). Septo interventricular diástole: 0,99 cm (normal). Septo interventricular sístole: 1,53 cm (aumentado). Parede livre diástole: 1,05 cm (normal). Parede livre sístole: 1,73 cm (aumentada). Diâmetro diastólico: 2,84 cm (normal). Diâmetro sistólico: 1,45 cm (reduzido). Fração de encurtamento: 48,98% (referência 30–50%). Fração de ejeção: 81,92% (referência > 50%). LVDDN: 1,37 (referência < 1,7). SSPE: 2,84 mm (referência até 7,7 mm). TAPSE: 12,66 mm (normal). DAPD: 22,15% (referência > 30%).",
+      "Doppler colorido. Estudo mostrou fluxo sistólico turbulento no interior do átrio esquerdo (insuficiência de valva mitral moderada) e do átrio direito (insuficiência de valva tricúspide moderada). Presença de fluxo laminar na via de saída do ventrículo esquerdo e ventrículo direito.",
+      "Doppler espectral. Velocidade máxima do fluxo aórtico: 0,79 m/s (referência 0,93–2,3 m/s). Gradiente de pressão: 2,55 mmHg. Velocidade máxima do fluxo pulmonar: 1,11 m/s (referência 0,50–1,50 m/s). Gradiente de pressão: 4,99 mmHg. Velocidade do refluxo mitral: 4,54 m/s. Gradiente de pressão: 82,53 mmHg. Velocidade do refluxo tricúspide: 2,92 m/s. Gradiente de pressão: 34,32 mmHg. dP/dT: 5148,26 mmHg/s (referência > 1200 mmHg/s). Velocidade onda E: 0,40 m/s (referência 0,53–1,08 m/s). Velocidade onda A: 0,79 m/s (referência 0,38–0,86 m/s). Relação E/A: 0,51 (referência 1,0–2,0). TRIV: 60 ms (referência 40–70 ms). E/TRIV: 0,66 (referência < 2,5).",
+      "Doppler tecidual, parede lateral, ânulo da mitral. Velocidade máxima onda S’: 0,11 m/s. Velocidade máxima onda E’: 0,04 m/s. Velocidade máxima onda A’: 0,07 m/s. Relação E’/A’: 0,60 (referência > 1,0). Relação E/E’: 10 (referência < 14).",
+      "Análise descritiva. Avaliação do fluxo transmitral alterado. Função sistólica preservada em repouso. Câmaras cardíacas de diâmetro preservado. Parâmetros ecocardiográficos sugerem hipovolemia/depleção de volume, podendo ser compatível também com hipertensão arterial sistêmica, doença renal crônica, endocrinopatia. Sugere-se investigação clínica.",
+      "Observações. Exame realizado em decúbito lateral. Paciente colaborativo durante o exame. Sugere-se realização de raio-x torácico de forma complementar.",
+      "Impressão diagnóstica. Padrão de relaxamento alterado. Insuficiência de valva mitral moderada sem repercussão hemodinâmica. Insuficiência de valva tricúspide moderada sem repercussão hemodinâmica. Achados ecocardiográficos sugerem doença mixomatosa valvar mitral e tricúspide. Achados ecocardiográficos sugerem probabilidade baixa de hipertensão pulmonar. Ritmo cardíaco regular.",
+      "De acordo com os achados do exame, sugere-se controle ecocardiográfico em 6 meses ou antes em caso de sintomatologia clínica. Em caso de exame pré-anestésico, o paciente deve passar por avaliação com anestesista para classificação de risco anestésico.",
+      "Nota técnica: os achados e imagens apresentados neste laudo correspondem ao estado hemodinâmico do paciente no momento da avaliação. Destaca-se que as cardiopatias podem ter evolução dinâmica e/ou progressiva, podendo ocorrer alterações após a realização deste exame.",
+      "Exame realizado com aparelho ecocardiográfico Vinno D5.",
+    ],
+  },
+  "us-2023-11-06": {
+    group: "abdome",
+    name: "Ultrassonografia abdominal",
+    date: "06/11/2023",
+    pars: [
+      "Fígado de contornos definidos e margens regulares, dimensões preservadas, ecogenicidade mantida e ecotextura homogênea, superfície lisa. Arquitetura vascular preservada.",
+      "Vesícula biliar de paredes finas e regulares, repleta por conteúdo anecogênico e homogêneo. Não existem evidências de obstrução em vias biliares intra ou extra hepáticas.",
+      "Pâncreas de superfícies regulares em suas porções passíveis de visualização em ramo direito, dimensões preservadas medindo 0,84 cm de diâmetro, ecogenicidade mantida.",
+      "Alças intestinais de distribuição topográfica habitual, paredes normoespessas (duodeno 0,41 cm / jejuno 0,34 cm / cólon 0,13 cm) e com estratificação de camadas mantida. Motilidade progressiva preservada.",
+      "Cavidade gástrica de paredes finas e contraídas impossibilitando a mensuração parietal, estratificação de camadas mantida, repleta por gás.",
+      "Baço de contornos definidos e margens regulares, dimensões moderadamente aumentadas (esplenomegalia), ecotextura homogênea e ecogenicidade mantida.",
+      "Rins de dimensões preservadas, medindo 4,32 cm o rim esquerdo e 5,40 cm o rim direito, margens regulares, com relações e definição córtico-medular preservadas, ecogenicidade mantida em cortical. Presença de área em formato de cunha hiperecogênica homogênea em rim esquerdo medindo em seu maior eixo 0,66 cm (área de infarto).",
+      "Adrenais de dimensões e formato anatômico preservados, definição córtico-medular mantida, medindo (margem caudal) 0,57 cm a adrenal esquerda e 0,51 cm a adrenal direita.",
+      "Vesícula urinária em repleção adequada, paredes normoespessas (0,26 cm) e mucosas regulares, repleta por conteúdo anecogênico.",
+    ],
+  },
+  "us-2025-09-05": {
+    group: "abdome",
+    name: "Ultrassonografia abdominal",
+    date: "05/09/2025",
+    pars: [
+      "Peso: 11,3 kg.",
+      "Vesícula urinária: repleta, forma mantida. Paredes lisas e normoespessas (0,09 cm). Conteúdo anecogênico homogêneo. Ausência de imagem de estruturas formadoras de sombreamento acústico posterior, semelhantes a litíases.",
+      "Rins: simétricos, apresentando dimensões preservadas (medindo aprox. em eixo longitudinal: RE: 5,15 cm / RD: 5,91 cm). Rim esquerdo com forma e arquitetura interna preservadas, contornos lisos. Relação cortical/medular preservada (1:1), junção corticomedular moderadamente mal definida. Parênquima cortical normoecogênico e medular com ecogenicidade elevada. Sem evidência de urolitíases em pelve renal. Presença de pielectasia discreta (medindo aproximadamente 0,22 cm em eixo transversal e 0,17 cm eixo longitudinal). Aumento discreto de ecogenicidade em topografia de recessos pélvicos, que podem ser compatíveis com mineralizações / micro cálculos. Em topografia de córtex renal, presença de duas estruturas arredondadas de paredes finas e conteúdo anecogênico (< 0,20 cm), imagens indicativas de cistos.",
+      "Rim direito com forma e arquitetura interna preservadas, contornos lisos. Relação cortical/medular preservada (1:1), junção corticomedular moderadamente mal definida. Parênquima cortical normoecogênico e medular com ecogenicidade elevada. Sem evidência de urolitíases em pelve renal. Presença de pielectasia discreta (medindo aproximadamente 0,33 cm em eixo transversal e 0,27 cm eixo longitudinal). Aumento discreto de ecogenicidade em topografia de recessos pélvicos, que podem ser compatíveis com mineralizações / micro cálculos. Imagens podem estar associadas a nefropatia / sobrecarga funciona / processo degenerativo senil.",
+      "Adrenais: em topografia habitual, dimensões normais considerando peso/porte do paciente, contornos e formatos preservados, ecotextura e ecogenicidade mantidas. Relação cortical medular preservada. Simétricas, medindo aproximadamente em ADE 0,44 cm (polo caudal) X 0,42 cm (polo cranial) X 2,00 cm (corpo) e ADD 0,54 cm (polo caudal) X 0,56 cm (polo cranial) X 1,89 cm (corpo). Limites superiores citados no laudo: 2,5 a 5 kg, GAE 0,51 cm e GAD 0,53 cm; 5 a 10 kg, GAE 0,55 cm e GAD 0,68 cm; 10 a 20 kg, GAE 0,64 cm e GAD 0,75 cm; 20 a 40 kg, GAE 0,73 cm e GAD 0,87 cm (Carlos Melián et al., 2021).",
+      "Pâncreas: com espessura de 0,51 cm em lobo direito na sua extremidade livre, contornos regulares e parênquima normoecogênico homogêneo nas porções identificadas. Ducto pancreático preservado, sem alterações evidentes.",
+      "Baço: com dimensões acentuadamente aumentadas, bordos arredondados, contornos regulares. Parênquima heterogêneo, ecotextura grosseira. Vasos lienais discretamente congestos. Imagens podem estar associadas a processo inflamatório / infeccioso / infiltrativo / hemoparasitose.",
+      "Fígado: com dimensões aumentadas, bordos arredondados, contornos lisos. Parênquima normoecogênico homogêneo. Arquitetura vascular intra-hepática de aspecto anatômico preservado quanto ao trajeto, vasos ligeiramente congestos. Imagens podem estar relacionadas a hepatopatia congestiva / hepatopatia aguda. Sugere-se controle. Em topografia de lobo hepático quadrado / médio, evidenciou-se área de ecogenicidade elevada, contornos irregulares e pouco delimitados (infiltrado neoplásico não pode ser descartado ainda que menos provável / fibrose).",
+      "Vesícula biliar: repleta (10,07 ml), formato preservado, paredes lisas e normoespessas (0,10 cm). Ducto cístico preservado. Conteúdo anecogênico heterogêneo com presença de conteúdo ecogênico amorfo em deposição, que pode estar relacionado a lama biliar densa / concreção biliar incipiente.",
+      "Estômago: presença de conteúdo pastoso intraluminal. Paredes normoespessas (corpo 0,28 cm / piloro 0,33 cm) com estratificação mural preservada, camadas bem definidas nas áreas passíveis de visibilização. Peristaltismo presente, normal.",
+      "Intestino: jejuno e duodeno com paredes espessadas, demais segmentos intestinais com paredes normoespessas (cólon 0,12 cm / jejuno 0,32 cm – 0,36 cm / duodeno 0,48 cm – 0,52 cm), estratificação de camadas murais preservadas. Peristaltismo progressivo evolutivo normal nos segmentos passíveis de visibilização. Imagens podem indicar enterite, sugere-se correlação com sinais clínicos e demais exames.",
+      "Linfonodos: sem evidências ultrassonográficas de alterações em linfonodos abdominais. Ovariohisterectomia prévia relatada pelo tutor. Não foram visualizadas alterações em topografia de coto uterino e pedículos ovarianos.",
+      "Sugere-se acompanhamento ultrassonográfico, bem como realização de exames complementares para melhor elucidação, a critério do clínico responsável. Nada digno de nota em relação aos demais órgãos e estruturas abdominais. Ausência de sinais de líquido livre na cavidade peritoneal.",
+      "Aparelho utilizado neste exame: Mindray Vetus E7.",
+    ],
+  },
+  "us-2025-10-04": {
+    group: "abdome",
+    name: "Ultrassonografia abdominal",
+    date: "04/10/2025",
+    pars: [
+      "Peso: 11,3 kg.",
+      "Vesícula urinária: repleção parcial, forma mantida. Paredes irregulares e espessadas (medindo até 0,56 cm), cistite pode estar associada, sugere-se correlação com os sinais clínicos. Conteúdo anecogênico homogêneo. Ausência de imagem de estruturas formadoras de sombreamento acústico posterior semelhantes a litíases.",
+      "Rins: simétricos, apresentando dimensões preservadas (medindo aprox. em eixo longitudinal: RE: 5,64 cm / RD: 5,65 cm). Rim esquerdo com forma e arquitetura interna preservadas, contornos lisos. Relação cortical/medular preservada (1:1), junção corticomedular moderadamente mal definida. Parênquima cortical e medular com ecogenicidade discretamente elevada. Sem evidência de urolitíases em pelve renal. Presença de pielectasia discreta (medindo aproximadamente 0,22 cm em eixo longitudinal e 0,24 cm em eixo longitudinal). Aumento discreto de ecogenicidade em topografia de recessos pélvicos, que podem ser compatíveis com mineralizações / micro cálculos. Em topografia de córtex renal, presença de estrutura arredondada de paredes finas e conteúdo anecogênico (< 0,20 cm), imagens indicativas de cisto.",
+      "Rim direito com forma e arquitetura interna preservadas, contornos lisos. Relação cortical/medular preservada (1:1), junção corticomedular moderadamente mal definida. Parênquima cortical e medular com ecogenicidade discretamente elevada. Sem evidência de urolitíases em pelve renal. Presença de pielectasia discreta (medindo aproximadamente 0,20 cm em eixo longitudinal e 0,26 cm em eixo longitudinal). Aumento discreto de ecogenicidade em topografia de recessos pélvicos, que podem ser compatíveis com mineralizações / micro cálculos. Imagens podem estar associadas a nefropatia / processo degenerativo senil.",
+      "Adrenais: em topografia habitual, dimensões normais considerando peso/porte do paciente, contornos e formatos preservados, ecotextura e ecogenicidade mantidas. Relação cortical medular preservada. Simétricas, medindo aproximadamente em ADE 0,48 cm (polo caudal) X 0,40 cm (polo cranial) X 2,05 cm (corpo) e ADD 0,51 cm (polo caudal) X 0,43 cm (polo cranial) X 2,16 cm (corpo).",
+      "Pâncreas: com espessura de 0,84 cm em lobo direito na sua extremidade livre, contornos regulares e parênquima normoecogênico homogêneo nas porções identificadas. Ducto pancreático preservado, sem alterações evidentes.",
+      "Baço: com dimensões aumentadas, bordos arredondados, contornos regulares. Parênquima hiperecogênico heterogêneo com discreto padrão rendilhado. Vasos lienais congestos. Imagens podem estar associadas a processo inflamatório / processo infeccioso / processo infiltrativo / hemoparasitose.",
+      "Fígado: com dimensões normais, bordos finos, contornos lisos. Parênquima moderadamente hipoecogênico homogêneo, com ecotextura grosseira (hepatopatia aguda / desidratação / toxemia). Arquitetura vascular intra-hepática de aspecto anatômico preservado quanto ao trajeto e ao calibre dos vasos.",
+      "Vesícula biliar: pouco repleta (2,49 ml), formato preservado, paredes discretamente irregulares e espessadas (0,23 cm), podendo estar associado a colecistite / hipoproteinemia. Ducto cístico preservado. Conteúdo anecogênico homogêneo.",
+      "Estômago: presença de ingesta alimentar intraluminal. Paredes normoespessas (0,44 cm) com estratificação mural preservada, camadas bem definidas nas áreas passíveis de visibilização. Peristaltismo presente, normal. Sugere-se preparo adequado para melhor avaliação. Presença de espessamento em piloro (medindo aproximadamente 0,46 cm), processo inflamatório pode estar associado.",
+      "Intestino: presença de discreto conteúdo pastoso intraluminal. Segmentos intestinais com paredes espessadas em cólon e duodeno, normoespessas em demais segmentos (cólon 0,16 cm / cólon transverso 0,13 cm / cólon descendente 0,12 cm / jejuno 0,25 cm / duodeno 0,37 cm – 0,40 cm – 0,41 cm – 0,45 cm), estratificação de camadas murais definidas, com presença de corrugamento em algumas porções. Peristaltismo progressivo evolutivo normal nos segmentos passíveis de visibilização. Não foram evidenciados locais de acúmulo de conteúdo ou estrutura que indique obstrução de fluxo luminal neste exame. Sugere-se acompanhamento. Imagens podem indicar processo inflamatório / infeccioso.",
+      "Linfonodos: sem evidências ultrassonográficas de alterações em linfonodos abdominais. Ovariohisterectomia prévia relatada pelo tutor. Não foram visualizadas alterações em topografia de coto uterino e pedículos ovarianos.",
+      "Sugere-se acompanhamento ultrassonográfico, bem como realização de exames complementares para melhor elucidação, a critério do clínico responsável. Nada digno de nota em relação aos demais órgãos e estruturas abdominais. Ausência de sinais de líquido livre na cavidade peritoneal.",
+      "Aparelho utilizado neste exame: Mindray Vetus E7.",
+    ],
+  },
+  "us-2026-02-25": {
+    group: "abdome",
+    name: "Ultrassonografia abdominal",
+    date: "25/02/2026",
+    pars: [
+      "Peso: 12,6 kg.",
+      "Vesícula urinária: repleção acentuada, forma mantida. Paredes lisas e normoespessas (0,19 cm). Conteúdo anecogênico homogêneo. Ausência de imagem de estruturas formadoras de sombreamento acústico posterior, semelhantes a litíases.",
+      "Rins: simétricos, apresentando dimensões preservadas (medindo aprox. em eixo longitudinal: RE: 5,58 cm / RD: 5,79 cm). Rim esquerdo com forma e arquitetura interna preservadas, contornos lisos. Relação cortical/medular preservada (1:1), junção corticomedular moderadamente mal definida. Parênquima cortical normoecogênico e medular com ecogenicidade elevada. Sem evidência de urolitíases em pelve renal. Presença de pielectasia discreta (< 0,20 cm). Aumento discreto de ecogenicidade em topografia de recessos pélvicos, que podem ser compatíveis com mineralizações / micro cálculos. Em topografia de córtex renal, presença de duas estruturas arredondadas de paredes finas e conteúdo anecogênico (< 0,20 cm), imagens indicativas de cistos.",
+      "Rim direito com forma e arquitetura interna preservadas, contornos lisos. Relação cortical/medular preservada (1:1), junção corticomedular moderadamente mal definida. Parênquima cortical normoecogênico e medular com ecogenicidade elevada. Sem evidência de urolitíases em pelve renal. Presença de pielectasia discreta (< 0,20 cm). Aumento discreto de ecogenicidade em topografia de recessos pélvicos, que podem ser compatíveis com mineralizações / micro cálculos. Imagens podem estar associadas a nefropatia / sobrecarga funciona / processo degenerativo senil.",
+      "Adrenais: em topografia habitual, dimensões reduzidas considerando peso/porte do paciente, contornos e formatos preservados, ecotextura e ecogenicidade mantidas. Relação cortical medular preservada. Imagens podem estar associadas a iatrogênico / hipoplasia bilateral / variação da normalidade. Simétricas, medindo aproximadamente em ADE 0,33 cm (polo caudal) X 0,29 cm (polo cranial) X 1,73 cm (corpo) e ADD 0,34 cm (polo caudal) X 0,42 cm (polo cranial) X 1,74 cm (corpo).",
+      "Pâncreas: com espessura de 0,76 cm em lobo direito na sua extremidade livre, contornos regulares e parênquima normoecogênico homogêneo nas porções identificadas. Ducto pancreático preservado, sem alterações evidentes.",
+      "Baço: com dimensões acentuadamente aumentadas, bordos arredondados, contornos regulares. Parênquima heterogêneo, ecotextura grosseira. Vasos lienais discretamente congestos. Imagens podem estar associadas a processo inflamatório / infeccioso / infiltrativo / hemoparasitose.",
+      "Fígado: com dimensões aumentadas, bordos arredondados, contornos lisos. Parênquima normoecogênico homogêneo. Arquitetura vascular intra-hepática de aspecto anatômico preservado quanto ao trajeto, vasos ligeiramente congestos. Imagens podem estar relacionadas a hepatopatia congestiva / hepatopatia aguda. Sugere-se controle. Em topografia de lobo hepático quadrado / médio, evidenciou-se área de ecogenicidade elevada, contornos irregulares e pouco delimitados (infiltrado neoplásico não pode ser descartado ainda que menos provável / fibrose).",
+      "Vesícula biliar: repleta (12,74 ml), formato preservado, paredes lisas e normoespessas (0,08 cm). Ducto cístico preservado. Conteúdo anecogênico heterogêneo com presença de conteúdo ecogênico amorfo em deposição (medindo aproximadamente 3,64 cm X 1,67 cm), e entremeado ao conteúdo presença de área de ecogenicidade elevada, formadora de ligeira sombra acústica posterior. Imagens podem estar associadas a lama biliar densa / concreção biliar. Sugere-se acompanhamento.",
+      "Estômago: presença de conteúdo gasoso intraluminal. Paredes normoespessas (corpo 0,28 cm – 0,38 cm / piloro 0,38 cm) com estratificação mural preservada, camadas bem definidas nas áreas passíveis de visibilização. Peristaltismo presente, normal. Sugere-se uso de antifisético para melhor avaliação.",
+      "Intestino: alguns segmentos de jejuno e duodeno espessados, demais segmentos intestinais com paredes normoespessas (cólon 0,14 cm / jejuno 0,29 cm – 0,34 cm / duodeno 0,47 cm), estratificação de camadas murais preservadas. Peristaltismo progressivo evolutivo normal nos segmentos passíveis de visibilização. Imagens podem indicar enterite.",
+      "Linfonodos: sem evidências ultrassonográficas de alterações em linfonodos abdominais. Ovariohisterectomia prévia relatada pelo tutor. Não foram visualizadas alterações em topografia de coto uterino e pedículos ovarianos.",
+      "Sugere-se acompanhamento ultrassonográfico, bem como realização de exames complementares para melhor elucidação, a critério do clínico responsável. A interpretação do exame ultrassonográfico deve ser realizada exclusivamente pelo médico veterinário responsável, mediante sintomatologia do paciente. Nada digno de nota em relação aos demais órgãos e estruturas abdominais. Ausência de sinais de líquido livre na cavidade peritoneal.",
+      "Aparelho utilizado neste exame: Mindray Vetus E7.",
+    ],
+  },
+  "us-2026-10-14": {
+    group: "abdome",
+    name: "Ultrassonografia abdominal",
+    date: "14/10/2026",
+    pars: [
+      "Peso: 11,7 kg.",
+      "Vesícula urinária: repleção acentuada, forma mantida. Paredes lisas e normoespessas (0,07 cm). Conteúdo anecogênico homogêneo. Ausência de imagem de estruturas formadoras de sombreamento acústico posterior, semelhantes a litíases.",
+      "Rins: simétricos, apresentando dimensões preservadas (medindo aprox. em eixo longitudinal: RE: 5,75 cm / RD: 6,01 cm). Rim esquerdo com forma e arquitetura interna preservadas, contornos lisos. Relação cortical/medular preservada (1:1), junção corticomedular moderadamente mal definida. Parênquima cortical e medular com ecogenicidade discretamente elevada. Sem evidência de urolitíases em pelve renal. Presença de pielectasia discreta (medindo aproximadamente 0,43 cm em eixo transversal e 0,18 cm em eixo longitudinal). Aumento discreto de ecogenicidade em topografia de recessos pélvicos, que podem ser compatíveis com mineralizações / micro cálculos. Em topografia de córtex renal, presença de estrutura arredondada de paredes finas e conteúdo anecogênico (< 0,30 cm), imagens indicativas de cisto renal.",
+      "Rim direito com forma e arquitetura interna preservadas, contornos lisos. Relação cortical/medular preservada (1:1), junção corticomedular moderadamente mal definida. Parênquima cortical e medular com ecogenicidade discretamente elevada. Sem evidência de urolitíases em pelve renal. Presença de pielectasia discreta (medindo aproximadamente 0,26 cm em eixo transversal e 0,14 cm em eixo longitudinal). Aumento discreto de ecogenicidade em topografia de recessos pélvicos, que podem ser compatíveis com mineralizações / micro cálculos. Imagens podem estar associadas a nefropatia / processo degenerativo senil.",
+      "Adrenais: em topografia habitual, dimensões normais considerando peso/porte do paciente, contornos e formatos preservados, ecotextura e ecogenicidade mantidas. Relação cortical medular preservada. Simétricas, medindo aproximadamente em ADE 0,43 cm (polo caudal) X 0,41 cm (polo cranial) X 1,94 cm (corpo) e ADD 0,50 cm (polo caudal) X 0,45 cm (polo cranial) X 2,07 cm (corpo).",
+      "Pâncreas: com dimensões aumentadas, espessura de 0,90 cm – 1,14 cm – 1,25 cm em lobo direito na sua extremidade livre, contornos regulares e parênquima hipoecogênico homogêneo nas porções identificadas. Ducto pancreático preservado, sem alterações evidentes. Presença de discreta reatividade de tecidos adjacentes. Imagens podem estar associadas a processo inflamatório / infeccioso.",
+      "Baço: com dimensões aumentadas, bordos arredondados, contornos regulares. Parênquima hiperecogênico heterogêneo com discreto padrão rendilhado. Vasos lienais congestos. Imagens podem estar associadas a processo inflamatório / infeccioso / infiltrativo / hemoparasitose.",
+      "Fígado: com dimensões aumentadas, bordos arredondados, contornos lisos. Parênquima moderadamente hipoecogênico homogêneo, com ecotextura grosseira. Arquitetura vascular intra-hepática de aspecto anatômico preservado quanto ao trajeto, vasos ligeiramente congestos (sugere-se avaliação cardiológica caso o clínico considere necessário). Imagens podem estar relacionadas a hepatopatia congestiva hepatopatia aguda.",
+      "Vesícula biliar: repleta (4,73 ml), formato preservado, paredes lisas e espessadas (0,17 cm), podendo estar associado a colecistite / hipoproteinemia / hipóxia. Ducto cístico preservado. Conteúdo anecogênico heterogêneo com presença de conteúdo ecogênico amorfo em deposição, que pode estar relacionado a lama biliar densa / concreção biliar. Sugere-se acompanhamento.",
+      "Estômago: presença de conteúdo líquido e gás intraluminal. Paredes normoespessas (0,35 cm – 0,45 cm) com estratificação mural preservada, camadas mal definidas em fundo gástrico. Peristaltismo ausente. Imagens podem estar associadas a gastropatia / estase gástrica.",
+      "Intestino: presença de conteúdo gasoso intraluminal. Segmentos intestinais com paredes espessadas em cólon e em algumas porções de jejuno e íleo, normoespessas em demais segmentos (cólon ascendente 0,28 cm / cólon descendente 0,20 cm / jejuno 0,31 cm / íleo 0,38 cm / duodeno 0,33 cm), estratificação de camadas murais preservadas. Peristaltismo progressivo evolutivo normal nos segmentos passíveis de visualização. Imagens podem estar associadas a enterite.",
+      "Linfonodos: sem evidências ultrassonográficas de alterações em linfonodos abdominais. Ovariohisterectomia prévia relatada pelo tutor. Não foram visualizadas alterações em topografia de coto uterino e pedículos ovarianos. Presença de discreto líquido livre próximo ao baço, não passível de punção.",
+      "Sugere-se acompanhamento ultrassonográfico, bem como realização de exames complementares para melhor elucidação, a critério do clínico responsável. A interpretação do exame ultrassonográfico deve ser realizada exclusivamente pelo médico veterinário responsável, mediante sintomatologia do paciente. Nada digno de nota em relação aos demais órgãos e estruturas abdominais.",
+      "Aparelho utilizado neste exame: Mindray Vetus E7.",
+    ],
+  },
+  "sangue-2024-02-26": {
+    name: "Hemograma e bioquímica",
+    date: "26/02/2024",
+    pars: [
+      "Data de entrada: 26/02/2024. Material do hemograma: sangue com EDTA. Metodologia: automação e análise microscópica. Equipamento: XN 1000 Vet.",
+      "Eritrócitos 6,6 milhões/µL. Referência 5,5 a 8,5 milhões/µL.",
+      "Hematócrito 40 %. Referência 37 a 55 %.",
+      "Hemoglobina 13,7 g/dL. Referência 12,0 a 18,0 g/dL.",
+      "V.C.M. 60,61 fl. Referência 60 a 77 fl.",
+      "H.C.M. 20,76 pg. Referência 19,0 a 23,0 pg.",
+      "C.H.C.M. 34,25 %. Referência 30 a 38 %.",
+      "RDW 14,00. Referência 12 a 15 %.",
+      "Leucócitos 9,30 mil/µL. Referência 6,00 a 17,00 mil/µL.",
+      "Mielócitos 0,00 % e 0,00 /µL. Referência 0 /µL.",
+      "Metamielócitos 0,00 % e 0,00 /µL. Referência 0 /µL.",
+      "Bastonetes 0,00 % e 0,00 /µL. Referência 0 a 300 /µL.",
+      "Segmentados 74,00 % e 6.882,00 /µL. Referência 3.000 a 11.500 /µL.",
+      "Linfócitos 17,00 % e 1.581,00 /µL. Referência 1.000 a 4.800 /µL.",
+      "Monócitos 2,00 % e 186,00 /µL. Referência 150 a 1.350 /µL.",
+      "Eosinófilos 7,00 % e 651,00 /µL. Referência 100 a 1.250 /µL.",
+      "Basófilos 0,00 % e 0,00 /µL. Referência 0 a 200 /µL.",
+      "Plaquetas 810 mil/µL. Referência 175 a 500 mil/µL.",
+      "Proteína plasmática total 8,00 g/dL. Referência 6,0 a 8,0 g/dL.",
+      "Observações série vermelha: discreta anisocitose e policromasia.",
+      "Observações série branca: morfologia celular normal.",
+      "Avaliação plaquetária: morfologia plaquetária normal.",
+      "ALT/TGP 59,00 UI/L. Referência 7 a 92 UI/L. Material: soro. Bioquímica seca, cinético de múltiplos pontos.",
+      "Fosfatase alcalina 335,00 UI/L. Referência 10 a 156 UI/L. Material: soro.",
+      "Albumina 2,00 g/dL. Referência 2,3 a 3,8 g/dL. Material: soro. Verde de bromocresol.",
+      "Glicose 73,00 mg/dL. Referência 60,0 a 118,0 mg/dL. Material: plasma fluoretado.",
+      "Creatinina 0,60 mg/dL. Referência 0,5 a 1,4 mg/dL. Material: soro.",
+      "Ureia 29,00 mg/dL. Referência 10,0 a 60,0 mg/dL. Material: soro.",
+      "Triglicerídeos 154,00 mg/dL. Referência 20 a 112 mg/dL. Material: soro.",
+      "Colesterol total 252,00 mg/dL. Referência 116 a 300 mg/dL. Material: soro.",
+      "Estimulação com ACTH. Cortisol basal 1,53 µg/dL. Referência 0,5 a 5,5 µg/dL.",
+      "Cortisol pós ACTH 8,76 µg/dL. Referência 5,5 a 20,0 µg/dL.",
+      "Caninos: cortisol pós ACTH maior que 20,0 µg/dL = compatível com hiperadrenocorticismo. Cortisol pós ACTH menor que 1,0 µg/dL = compatível com hipoadrenocorticismo.",
+      "Felinos: cortisol pós ACTH maior que 15,0 µg/dL = compatível com hiperadrenocorticismo. Cortisol pós ACTH menor que 1,0 µg/dL = compatível com hipoadrenocorticismo.",
+      "Animais em tratamento pós estimulação com ACTH devem apresentar valores de cortisol entre 1,0 e 5,0 µg/dL, sendo indicativo de controle adequado quando interpretado juntamente com os sinais clínicos.",
+      "Progesterona 0,24 ng/mL. Anestro/proestro: menor que 1 ng/mL. Estro, fim de diestro ou fim de gestação: 1 a 30 ng/mL. Fase ovulatória: 4 a 8 ng/mL. Diestro ou gestação: maior que 30 ng/mL.",
+      "Progesterona pós ACTH 2,09 ng/mL. Não castrada: menor que 3,1 ng/mL. Castrada: menor que 1,6 ng/mL.",
+      "ACTH endógeno 24,00 pg/mL. Referência 5,0 a 45,0 pg/mL. Material: sangue com EDTA.",
+    ],
+  },
+  "sangue-2024-05-27": {
+    name: "Hemograma e bioquímica",
+    date: "27/05/2024",
+    pars: [
+      "Coletado em 27/05/2024 12:43. Hemograma: sangue com EDTA. Método: automatizado, microhematócrito e diferencial em microscopia.",
+      "Hemácias 7,22 /µL. Referência 5,5 a 8,5 x 1.000.000.",
+      "Hemoglobina 16,00 g/dL. Referência 12,0 a 18,0.",
+      "Hematócrito 46,00 %. Referência 37 a 55.",
+      "V.C.M. 63,71 fL. Referência 60 a 77.",
+      "C.H.C.M. 34,78 g/dL. Referência 32 a 36.",
+      "R.D.W. 14,0 %. Referência 12 a 16.",
+      "Metarrubrícitos 0 %. Referência 0 a 3.",
+      "Morfologia eritrocitária: morfologia celular sem alterações.",
+      "Leucócitos totais 8.930 /µL. Referência 6.000 a 17.000.",
+      "Mielócitos 0 % e 0 /µL.",
+      "Metamielócitos 0 % e 0 /µL.",
+      "Bastonetes 0 % e 0 /µL. Referência 0 a 300.",
+      "Segmentados 65 % e 5.805 /µL. Referência 3.000 a 11.500.",
+      "Linfócitos 21 % e 1.875 /µL. Referência 1.000 a 5.000.",
+      "Monócitos 6 % e 536 /µL. Referência 0 a 1.200.",
+      "Eosinófilos 8 % e 714 /µL. Referência 100 a 1.200.",
+      "Basófilos 0 % e 0 /µL. Referência 0 a 100 (raros).",
+      "Morfologia leucocitária: morfologia celular normal.",
+      "P.P.T. 7,4 g/dL. Referência 6,0 a 8,0.",
+      "Plaquetas 345.000 /µL. Referência 200.000 a 500.000.",
+      "Morfologia plaquetária: morfologia celular sem alterações.",
+      "Pesquisa de hemoparasitos: ausente na amostra encaminhada.",
+      "Coloração da amostra: sem alterações.",
+      "ALT (TGP) 59,00 U/L. Referência 21 a 102 U/L. Material: soro. Coletado em 27/05/2024 12:43. Método: colorimétrico, química seca.",
+      "Causas de aumento da ALT: lesão de hepatócitos, hipóxia (anemia, congestão), metabólica (lipidose, diabetes, hipertireoidismo, neoplasias), inflamatória (infecciosas e não infecciosas), tóxicas (induzida por glicocorticoides, fenobarbital, etc). Lesão do músculo esquelético (hereditária e traumática). A atividade da ALT pode aumentar durante a fase de recuperação ativa dos hepatócitos. Aumentos discretos na atividade da ALT provavelmente são de pouca importância.",
+      "Creatinina 0,50 mg/dL. Referência 0,5 a 1,5 mg/dL.",
+      "Fosfatase alcalina 157,00 U/L. Referência 20,0 a 155,0 U/L.",
+      "Causas de aumento da FA: obstrução biliar (colestase), intra ou extra-hepática. Lesão de hepatócitos. Indução por esteroides (canino). Doenças ósseas graves. Outras causas: neoplasias, distúrbios endócrinos, septicemia, indução de outros medicamentos (fenobarbital, etc), inanição prolongada, regeneração hepática, dieta (s/d), entre outras. A atividade da FA em cães e gatos menores com idade inferior a 6 meses pode estar aumentada em até 6 vezes. Animais jovens comumente apresentam atividade sérica moderadamente maior em relação ao intervalo de referência de adultos. Também pode estar aumentada em animais normais, principalmente em fase de crescimento, fêmeas gestantes e em cães Greyhound em treinamento. Exames correlacionados: bilirrubinas, ácidos biliares, GGT, ALT, AST, entre outros.",
+      "Ureia 26,20 mg/dL. Referência 21 a 60 mg/dL.",
+    ],
+  },
+  "sangue-2025-08-05": {
+    name: "Hemograma e bioquímica",
+    date: "05/08/2025",
+    pars: [
+      "Data: 05/08/2025. Amostra: sangue.",
+      "Eritrócitos 6,64 milhões/µL. Referência 5,5 a 8,5 milhões/µL.",
+      "Hemoglobina 14,4 g/dL. Referência 12 a 18 g/dL.",
+      "Hematócrito 43 %. Referência 37 a 55 %.",
+      "VCM 64,8 fl. Referência 60 a 77 fl.",
+      "HCM 21,7 pg. Referência 20 a 25 pg.",
+      "CHCM 33,5 g/dL. Referência 32 a 36 g/dL.",
+      "RDW-CV 10,7 %. Referência 11 a 14 %.",
+      "Leucócitos totais 10.700 /µL. Referência 6.000 a 17.000 /µL.",
+      "Mielócitos 0.",
+      "Metamielócitos 0.",
+      "Bastonados. Referência 0 a 300 /µL.",
+      "Segmentados 75 % e 8.025 /µL. Referência 3.000 a 11.400 /µL.",
+      "Eosinófilos 4 % e 428 /µL. Referência 100 a 750 /µL.",
+      "Basófilos: raros.",
+      "Linfócitos 21 % e 2.247 /µL. Referência 1.000 a 4.800 /µL.",
+      "Plasmócitos: raros.",
+      "Observações: presença de rouleaux (+).",
+      "PPT 8,2 g/dL. Referência 6,0 a 8,0 g/dL.",
+      "Contagem de plaquetas 451.000 /µL. Referência 200.000 a 500.000 /µL. Valor conferido em lâmina.",
+      "ALT (TGP) 36 UI/L. Referência 21,0 a 102,0 UI/L.",
+      "Creatinina 0,7 mg/dL. Referência 0,5 a 1,6 mg/dL.",
+      "Albumina 1,40 g/dL. Referência 2,6 a 3,3 g/dL. Exame repetido e confirmado.",
+    ],
+  },
+  "sangue-2025-09-05": {
+    name: "Hemograma e bioquímica",
+    date: "05/09/2025",
+    pars: [
+      "Check-up sanguíneo. Data 05/09/2025. Tabela de referência: idoso.",
+      "Hemácias 2,47 10⁶/µL. Referência 5,7 a 7,4 10⁶/µL.",
+      "Hematócrito 15 %. Referência 38 a 47 %.",
+      "Hemoglobina 5,8 g/dL. Referência 14 a 18 g/dL.",
+      "VCM 63 fL. Referência 63 a 77 fL.",
+      "CHCM 37 %. Referência 31 a 35 %.",
+      "RDW 13,5 %. Referência 12,9 a 16,1 %.",
+      "Proteína plasmática total 10 g/dL. Referência 6 a 8,0 g/dL.",
+      "Leucócitos 17.100 mil/µL. Referência 6.000 a 16.000 mil/µL.",
+      "Bastonetes 342 mil/µL. Referência 0 a 200 mil/µL.",
+      "Segmentados 13.338 mil/µL. Referência 3.300 a 12.800 mil/µL.",
+      "Eosinófilos 0 mil/µL. Referência 100 a 1.450 mil/µL.",
+      "Basófilos 0 mil/µL. Referência raros.",
+      "Linfócitos 3.078 mil/µL. Referência 780 a 6.400 mil/µL.",
+      "Monócitos 342 mil/µL. Referência 100 a 960 mil/µL.",
+      "Plaquetas 55.000 mil/µL. Referência 175.000 a 550.000 mil/µL.",
+      "Observações: presença de macroplaquetas. Anisocitose e acentuada hipocromia.",
+      "Albumina 1,9 g/dL. Referência 2,1 a 3,1 g/dL.",
+      "Creatinina 0,8 mg/dL. Referência 0,5 a 1,5 mg/dL.",
+      "Ureia 50 mg/dL. Referência 21 a 60 mg/dL.",
+      "ALT 105 U/L. Referência menor que 102 U/L.",
+      "Fosfatase alcalina 1.237 U/L. Referência 20 a 156 U/L.",
+    ],
+  },
+  "sangue-2025-09-08": {
+    name: "Hemograma",
+    date: "08/09/2025",
+    pars: [
+      "Check-up sanguíneo. Data 08/09/2025. Peso registrado no laudo: 11,300 kg em 05/09/2025. Material: sangue total. Tabela de referência: idoso. Contagem em analisador hematológico semi-automático e microscopia óptica.",
+      "Hemácias 3,93 10⁶/µL. Referência 5,7 a 7,4 10⁶/µL.",
+      "Hematócrito 25 %. Referência 38 a 47 %.",
+      "Hemoglobina 9,5 g/dL. Referência 14 a 18 g/dL.",
+      "VCM 66 fL. Referência 63 a 77 fL.",
+      "CHCM 37 %. Referência 31 a 35 %.",
+      "RDW 14,5 %. Referência 12,9 a 16,1 %.",
+      "Proteína plasmática total 9,8 g/dL. Referência 6 a 8,0 g/dL.",
+      "Leucócitos 11.900 mil/µL. Referência 6.000 a 16.000 mil/µL.",
+      "Bastonetes 238 mil/µL. Referência 0 a 200 mil/µL.",
+      "Segmentados 9.520 mil/µL. Referência 3.300 a 12.800 mil/µL.",
+      "Eosinófilos 0 mil/µL. Referência 100 a 1.450 mil/µL.",
+      "Basófilos 476 mil/µL. Referência raros.",
+      "Linfócitos 1.547 mil/µL. Referência 780 a 6.400 mil/µL.",
+      "Monócitos 119 mil/µL. Referência 100 a 960 mil/µL.",
+      "Plaquetas 110.000 mil/µL. Referência 175.000 a 550.000 mil/µL.",
+      "Observações: hemácias hipocrômicas.",
+    ],
+  },
+  "ret-2025-09-08": {
+    name: "Contagem de reticulócitos",
+    date: "08/09/2025",
+    pars: [
+      "Contagem de reticulócitos. Data 08/09/2025. Material: sangue total. Método: microscopia óptica.",
+      "Índice de reticulócitos corrigidos 6,6 %.",
+      "Interpretação: menor que 1 indica anemia não regenerativa. Igual a 1 indica regeneração inadequada. Maior que 1 indica anemia regenerativa.",
+      "Contagem absoluta 259.773 /µL.",
+      "Interpretação da contagem absoluta: 0 a 10.000, anemia não regenerativa. 10.000 a 60.000, grau mínimo de regeneração. 60.000 a 200.000, discreto a moderado grau de regeneração. 200.000 a 500.000, anemia regenerativa.",
+    ],
+  },
+  "sangue-2025-10-08": {
+    name: "Hemograma e bioquímica",
+    date: "08/10/2025",
+    pars: [
+      "Check-up sanguíneo. Data 08/10/2025. Peso registrado no laudo: 11,400 kg em 04/10/2025. Material: sangue total. Tabela de referência: idoso.",
+      "Hemácias 5,6 10⁶/µL. Referência 5,7 a 7,4 10⁶/µL.",
+      "Hematócrito 36 %. Referência 38 a 47 %.",
+      "Hemoglobina 13,5 g/dL. Referência 14 a 18 g/dL.",
+      "VCM 63 fL. Referência 63 a 77 fL.",
+      "CHCM 38 %. Referência 31 a 35 %.",
+      "RDW 15 %. Referência 12,9 a 16,1 %.",
+      "Proteína plasmática total 9,1 g/dL. Referência 6 a 8,0 g/dL.",
+      "Leucócitos 18.700 mil/µL. Referência 6.000 a 16.000 mil/µL.",
+      "Bastonetes 0 mil/µL. Referência 0 a 200 mil/µL.",
+      "Segmentados 16.269 mil/µL. Referência 3.300 a 12.800 mil/µL.",
+      "Eosinófilos 0 mil/µL. Referência 100 a 1.450 mil/µL.",
+      "Basófilos 0 mil/µL. Referência raros.",
+      "Linfócitos 2.431 mil/µL. Referência 780 a 6.400 mil/µL.",
+      "Monócitos 0 mil/µL. Referência 100 a 960 mil/µL.",
+      "Plaquetas 111.000 mil/µL. Referência 175.000 a 550.000 mil/µL.",
+      "Observações: presença de agregado plaquetário.",
+      "Albumina 2 g/dL. Referência 2,1 a 3,1 g/dL.",
+      "Creatinina 1,1 mg/dL. Referência 0,5 a 1,5 mg/dL.",
+      "Ureia 42 mg/dL. Referência 21 a 60 mg/dL.",
+      "ALT 145 U/L. Referência menor que 102 U/L.",
+      "Fosfatase alcalina 221 U/L. Referência 20 a 156 U/L.",
+      "GGT 3 U/L. Referência 1,2 a 6,4 U/L.",
+    ],
+  },
+  "sangue-2025-11-04": {
+    name: "Hemograma",
+    date: "04/11/2025",
+    pars: [
+      "Hemograma. Data 04/11/2025. Peso registrado no laudo: 11,400 kg em 04/10/2025. Material: sangue total. Tabela de referência: idoso. Contagem em analisador hematológico semi-automático e microscopia óptica.",
+      "Hemácias 6,50 10⁶/µL. Referência 5,7 a 7,4 10⁶/µL.",
+      "Hematócrito 40 %. Referência 38 a 47 %.",
+      "Hemoglobina 14,8 g/dL. Referência 14,0 a 18,0 g/dL.",
+      "VCM 61,6 fL. Referência 63,0 a 77,0 fL.",
+      "CHCM 37 %. Referência 31 a 35 %.",
+      "RDW 14,6 %.",
+      "Proteína plasmática total 8,8 g/dL. Referência 6,0 a 8,0 g/dL.",
+      "Leucócitos 10,3 mil/µL. Referência 6,0 a 16,0 mil/µL.",
+      "Segmentados 8.240 mil/µL. Referência 60 a 78 % e 3.300 a 12.800 mil/mm3.",
+      "Linfócitos 2.060 mil/µL. Referência 12 a 30 % e 780 a 6.400 mil/mm3.",
+      "Observações: algumas macroplaquetas.",
+      "Plaquetas 392.000 mil/µL. Referência 175.000 a 505.000 mil/µL.",
+    ],
+  },
+  "sangue-2026-02-25": {
+    name: "Hemograma e bioquímica",
+    date: "25/02/2026",
+    pars: [
+      "Check-up sanguíneo. Data 25/02/2026. Peso: 12,600 kg em 25/02/2026. Material: sangue total. Tabela de referência: idoso.",
+      "Hemácias 5,89 10⁶/µL. Referência 5,7 a 7,4 10⁶/µL.",
+      "Hematócrito 38 %. Referência 38 a 47 %.",
+      "Hemoglobina 14,5 g/dL. Referência 14 a 18 g/dL.",
+      "VCM 65,2 fL. Referência 63 a 77 fL.",
+      "CHCM 37,7 %. Referência 31 a 35 %.",
+      "RDW 13,9 %. Referência 12,9 a 16,1 %.",
+      "Proteína plasmática total 9,4 g/dL. Referência 6 a 8,0 g/dL.",
+      "Leucócitos 10,6 mil/µL. Referência 6.000 a 16.000 mil/µL.",
+      "Segmentados 8,586 mil/µL. Referência 3.300 a 12.800 mil/µL.",
+      "Eosinófilos 106 mil/µL. Referência 100 a 1.450 mil/µL.",
+      "Linfócitos 1,802 mil/µL. Referência 780 a 6.400 mil/µL.",
+      "Monócitos 106 mil/µL. Referência 100 a 960 mil/µL.",
+      "Plaquetas 404 mil/µL. Referência 175.000 a 550.000 mil/µL.",
+      "Albumina 2,7 g/dL. Referência 2,1 a 3,1 g/dL.",
+      "Creatinina 1,0 mg/dL. Referência 0,5 a 1,5 mg/dL.",
+      "Ureia 31,7 mg/dL. Referência 21 a 60 mg/dL.",
+      "ALT 291,8 U/L. Referência menor que 102 U/L.",
+      "Fosfatase alcalina 1.157,8 U/L. Referência 20 a 156 U/L.",
+      "GGT 29 U/L. Referência 1,2 a 6,4 U/L.",
+    ],
+  },
+  "feno-2026-02-25": {
+    name: "Fenobarbital",
+    date: "25/02/2026",
+    pars: [
+      "Data de atendimento: 25/02/2026. Material: soro. Método: quimioluminescência, exame realizado em laboratório de apoio.",
+      "Fenobarbital 9,3 mcg/mL. Nível terapêutico: 15 a 45 mcg/mL.",
+    ],
+  },
+  "sangue-2026-10-13": {
+    name: "Hemograma e bioquímica",
+    date: "13/10/2026",
+    pars: [
+      "Check-up sanguíneo. Data 13/10/2026. Peso: 11,700 kg em 13/10/2026. Material: sangue total. Tabela de referência: idoso.",
+      "Hemácias 5,12 10⁶/µL. Referência 5,7 a 7,4 10⁶/µL.",
+      "Hematócrito 32 %. Referência 38 a 47 %.",
+      "Hemoglobina 9,7 g/dL. Referência 14 a 18 g/dL.",
+      "VCM 62,1 fL. Referência 63 a 77 fL.",
+      "CHCM 30,5 %. Referência 31 a 35 %.",
+      "RDW 15,3 %. Referência 12,9 a 16,1 %.",
+      "Proteína plasmática total 11 g/dL. Referência 6 a 8,0 g/dL.",
+      "Leucócitos 8.600 mil/µL. Referência 6.000 a 16.000 mil/µL.",
+      "Bastonetes 86 mil/µL. Referência 0 a 200 mil/µL.",
+      "Segmentados 6.880 mil/µL. Referência 3.300 a 12.800 mil/µL.",
+      "Eosinófilos 258 mil/µL. Referência 100 a 1.450 mil/µL.",
+      "Basófilos 0 mil/µL. Referência raros.",
+      "Linfócitos 1.032 mil/µL. Referência 780 a 6.400 mil/µL.",
+      "Monócitos 344 mil/µL. Referência 100 a 960 mil/µL.",
+      "Plaquetas 280.000 mil/µL. Referência 175.000 a 550.000 mil/µL.",
+      "Albumina 2,4 g/dL. Referência 2,1 a 3,1 g/dL.",
+      "Creatinina 1,5 mg/dL. Referência 0,5 a 1,5 mg/dL.",
+      "Ureia 43,27 mg/dL. Referência 21 a 60 mg/dL.",
+      "ALT 50,3 U/L. Referência menor que 102 U/L.",
+      "Fosfatase alcalina 283,7 U/L. Referência 20 a 156 U/L.",
+    ],
+  },
+  "rx-2026-10-13": {
+    name: "Raio-X de tórax",
+    date: "13/10/2026",
+    pars: [
+      "Estudo radiográfico via telerradiologia. Data do exame: 13/10/2026. Região: tórax. Projeções: lateral direita, lateral esquerda e ventrodorsal.",
+      "Aumento das dimensões da silhueta cardíaca, promovendo deslocamento dorsal do trajeto traqueal e possível compressão da carina traqueal.",
+      "Calibre e trajeto dos grandes vasos (aorta e cava caudal) preservados.",
+      "Alargamento mediastinal.",
+      "Espaço pleural sem alterações radiográficas.",
+      "Tronco pulmonar preservado.",
+      "Calibre e trajeto traqueal preservados.",
+      "Padrão pulmonar broncointersticial difuso.",
+      "Arcos costais e cúpula diafragmática preservados.",
+      "Degeneração das cartilagens costocondrais, senescência.",
+      "Presença de osteófitos periarticulares em face caudal de articulação escapuloumeral bilateral. Sugestivo de degeneração articular.",
+      "Silhueta hepática ultrapassando os limites do gradil costal.",
+      "Densidade óssea dentro da normalidade para a fase de desenvolvimento do animal.",
+      "Impressão: cardiomegalia a esclarecer. Recomenda-se avaliação cardiológica através de eletro/ecocardiograma.",
+      "Alargamento mediastinal pode estar relacionado a depósito de tecido adiposo ou aumento de volume de estruturas adjacentes.",
+      "Opacificação pulmonar pode estar relacionada a senilidade, não descartando broncopatia de origem alérgica, inflamatória ou infecciosa. Correlacionar aos demais dados clínicos.",
+      "Hepatomegalia inespecífica. Sugere-se correlação com ultrassonografia abdominal e exames laboratoriais.",
+      "O exame radiográfico é uma avaliação complementar. Deve-se levar em consideração a clínica do paciente juntamente com os exames complementares sugeridos pelo médico veterinário responsável. Laudo realizado via telerradiologia.",
+    ],
+  },
+  "sangue-2026-10-27": {
+    name: "Hemograma e bioquímica",
+    date: "27/10/2026",
+    pars: [
+      "Data de atendimento: 27/10/2026. Hemograma completo, plaquetas e PPT. Material: sangue total. Contagem em analisador hematológico automático e microscopia óptica. Referência: acima de 8 anos.",
+      "Hemácias 3,21 milhões/µL. Referência 5,7 a 7,4.",
+      "Hemoglobina 7,9 g/dL. Referência 14 a 18.",
+      "Hematócrito 24 %. Referência 38 a 47.",
+      "VCM 74,77 fl. Referência 63 a 77.",
+      "CHCM 32,92 %. Referência 31 a 35.",
+      "RDW 18,3 %. Referência 14 a 17.",
+      "Eritroblastos 3 /100 leucócitos.",
+      "Leucócitos totais 15.460 /µL. Referência 6.000 a 16.000.",
+      "Mielócitos 0 %. Metamielócitos 0 %. Bastonetes 0 % e 0. Referência 0 a 200.",
+      "Segmentados 88 % e 13.605. Referência 3.300 a 12.800.",
+      "Basófilos 0 %. Eosinófilos 1 % e 155. Referência 100 a 1.450.",
+      "Linfócitos 5 % e 773. Referência 780 a 6.400.",
+      "Monócitos 6 % e 928. Referência 100 a 960.",
+      "Proteína plasmática total 9,4 g/dL. Referência 6,0 a 8,0.",
+      "Contagem de plaquetas 320.000 /µL. Referência 200.000 a 500.000.",
+      "M.P.V. 10,30 fL. Referência 8,0 a 14,1. P.D.W. 15,20 %. Referência 12,0 a 17,5.",
+      "Aspecto do plasma: hemolisado e lipêmico.",
+      "Análise microscópica. Série vermelha: anisocitose, policromasia e esferócitos. Série branca: neutrófilos tóxicos.",
+      "Todos os parâmetros do hemograma foram revisados em lâmina.",
+      "Contagem de reticulócitos. Material: sangue total. Método: microscopia óptica. Índice de reticulócitos corrigidos 2,35 %. Referência maior que 1 %.",
+      "Interpretação: menor que 1 indica anemia não regenerativa. Igual a 1 indica regeneração inadequada. Maior que 1 indica anemia regenerativa.",
+      "Contagem absoluta 141.240 /µL. Referência maior que 200.000 /µL.",
+      "Interpretação da contagem absoluta: 0 a 10.000, anemia não regenerativa. 10.000 a 60.000, grau mínimo de regeneração. 60.000 a 200.000, discreto a moderado grau de regeneração. 200.000 a 500.000, anemia regenerativa.",
+      "Valor do hematócrito usado nessa contagem: 24 %.",
+      "Albumina 2,74 g/dL. Referência 2,6 a 3,8 g/dL. Material: soro. Método colorimétrico automatizado. Soro lipêmico (+). Nota: amostras hemolisadas, lipêmicas e ictéricas podem apresentar alterações significativas nos resultados.",
+      "ALT/TGP 381 U/L. Referência menor que 102 U/L. Material: soro. Método cinético UV.",
+      "AST/TGO 46 U/L. Referência menor que 66 U/L. Material: soro. Método cinético UV.",
+      "Cálcio iônico 5,5 mg/dL. Referência 4,5 a 5,75 mg/dL. Material: soro. Eletrodo seletivo.",
+      "Colesterol total 406 mg/dL. Referência 135 a 270 mg/dL. Material: soro. Método enzimático colorimétrico.",
+      "Fosfatase alcalina 1.734 U/L. Referência menor que 156 U/L. Material: soro. Método cinético automatizado.",
+      "Fósforo 5,31 mg/dL. Referência 2,6 a 6,2 mg/dL. Material: soro. Método colorimétrico UV.",
+      "Glicose 101 mg/dL. Referência 65 a 118 mg/dL. Ensaio em plasma fluoretado. Plasma fluoretado lipêmico.",
+      "Potássio 5,46 mmol/L. Referência 3,9 a 5,65 mmol/L. Material: soro. Eletrodo íon seletivo.",
+      "Ressaltamos que a mensuração da concentração de eletrólitos plasmáticos para fins diagnósticos e terapêuticos, como correção do desequilíbrio hidroeletrolítico, deve se basear na coleta realizada antes da administração de cristaloides e não em pacientes que já estejam sob fluidoterapia. Caso contrário, assim como na hemólise acentuada, os valores poderão se demonstrar alterados.",
+      "Triglicerídeos 205 mg/dL. Referência 32 a 138 mg/dL. Material: soro.",
+      "Ureia 105 mg/dL. Referência 21 a 60 mg/dL. Material: soro. Método cinético automatizado.",
+      "Sódio 142,3 mmol/L. Referência 141 a 153 mmol/L. Material: soro. Eletrodo íon seletivo.",
+    ],
+  },
+  "sangue-2026-11-18": {
+    name: "Hemograma e bioquímica",
+    date: "18/11/2026",
+    pars: [
+      "Data de atendimento: 18/11/2026. Hemograma e plaquetas. Material: sangue total. Referência do eritrograma: acima de 8 anos.",
+      "Hemácias 3,43 milhões/mm3. Referência 5,5 a 8,5 milhões/mm3.",
+      "Hemoglobina 8,8 g/dL. Referência 12 a 18 g/dL.",
+      "Hematócrito 27 %. Referência 37 a 55 %.",
+      "V.C.M. 78,72 fl. Referência 60 a 77 fl.",
+      "H.C.M. 26 pg. Referência 20 a 27 pg.",
+      "C.H.C.M. 32,59 %. Referência 32 a 36 %.",
+      "PPT 7,4 g/dL. Referência 6,0 a 8,0 g/dL.",
+      "Observações: anisocitose (1+). Amostra lipêmica e discretamente hemolisada.",
+      "Leucócitos 8.500 /mm3. Referência 6.000 a 17.000 /mm3.",
+      "Mielócitos 0. Metamielócitos 0. Bastonetes 0. Referência 0 a 300.",
+      "Segmentados 82 % e 6.970. Referência 3.000 a 11.500.",
+      "Eosinófilos 4 % e 340. Referência 100 a 1.250.",
+      "Basófilos 0. Referência raros.",
+      "Linfócitos 12 % e 1.020. Referência 1.000 a 4.800.",
+      "Monócitos 2 % e 170. Referência 150 a 1.350.",
+      "Plaquetas 128.000. Referência 200.000 a 500.000 /mm3.",
+      "Observações: linfócitos reativos. Agregação plaquetária (1+).",
+      "ALT (TGP) 114,1 U/L. Referência menor que 102 U/L. Método: química seca. Amostra: plasma.",
+      "Creatinina 1,21 mg/dL. Referência 0,5 a 1,5 mg/dL. Método: química seca. Amostra: plasma.",
+      "Pesquisa de hemocitozoários. Método: capa leucocitária e/ou esfregaço sanguíneo. Resultado: negativo.",
+      "Observação: o resultado negativo não exclui a possibilidade de infecção devido à natureza cíclica dos parasitas.",
+    ],
+  },
+};
+
+const LAUDO_POR_DATA = {
+  "26/02/2024": ["sangue-2024-02-26"],
+  "27/05/2024": ["sangue-2024-05-27"],
+  "05/08/2025": ["sangue-2025-08-05", "eco-2025-08-05"],
+  "08/09/2025": ["sangue-2025-09-08", "ret-2025-09-08"],
+  "05/09/2025": ["sangue-2025-09-05", "us-2025-09-05"],
+  "08/10/2025": ["sangue-2025-10-08"],
+  "04/11/2025": ["sangue-2025-11-04"],
+  "25/02/2026": ["sangue-2026-02-25", "us-2026-02-25", "feno-2026-02-25"],
+  "13/10/2026": ["sangue-2026-10-13", "rx-2026-10-13"],
+  "27/10/2026": ["sangue-2026-10-27"],
+  "18/11/2026": ["sangue-2026-11-18"],
+};
+const LAUDO_CURTO = {
+  "sangue-2025-08-05": "Sangue",
+  "eco-2025-08-05": "Ecocardiograma",
+  "sangue-2025-09-08": "Hemograma",
+  "ret-2025-09-08": "Reticulócitos",
+  "sangue-2025-09-05": "Sangue",
+  "us-2025-09-05": "Ultrassom",
+  "sangue-2026-02-25": "Sangue",
+  "us-2026-02-25": "Ultrassom",
+  "feno-2026-02-25": "Fenobarbital",
+  "sangue-2026-10-13": "Sangue",
+  "rx-2026-10-13": "Raio-X",
+};
+const DATA_CURTA = { "05/09": "05/09/2025", "08/09": "08/09/2025", "08/10": "08/10/2025" };
+
+function markLaudoDates() {
+  document.querySelectorAll(".laudo-link").forEach((btn) => {
+    const on = btn.dataset.id === pinId;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-expanded", String(on));
+  });
+}
+
+function laudoButton(id, label) {
+  return el("button", {
+    type: "button",
+    class: "laudo-link" + (pinId === id ? " on" : ""),
+    "data-id": id,
+    "aria-expanded": String(pinId === id),
+    on: { click: (e) => { e.stopPropagation(); openLaudo(id, true); } },
+  }, label);
+}
+
+function laudoLinks(date) {
+  const ids = LAUDO_POR_DATA[date] || [];
+  return ids.map((id) => laudoButton(id, ids.length === 1 ? "Abrir laudo" : "Abrir laudo · " + LAUDO_CURTO[id]));
+}
+
+function withLaudoLinks(text) {
+  if (typeof text !== "string") return text;
+  const re = /\d{2}\/\d{2}\/\d{4}|\d{2}\/\d{2}(?!\/)/g;
+  const parts = [];
+  let last = 0;
+  let any = false;
+  let m;
+  while ((m = re.exec(text))) {
+    const token = m[0];
+    const full = token.length === 5 ? DATA_CURTA[token] : token;
+    if (!full || !LAUDO_POR_DATA[full]) continue;
+    any = true;
+    if (m.index > last) parts.push(text.slice(last, m.index));
+    parts.push(token, ...laudoLinks(full));
+    last = m.index + token.length;
+  }
+  if (!any) return text;
+  if (last < text.length) parts.push(text.slice(last));
+  return el("span", {}, parts);
+}
+
+function openLaudo(id, focusClose) {
+  const exam = LAUDOS[id];
+  if (!exam) return;
+  pinId = id;
+  let pop = document.querySelector(".laudo-pop");
+  if (!pop) {
+    const closeBtn = el("button", { type: "button", class: "chip", on: { click: (e) => { e.stopPropagation(); closeLaudo(); } } }, "Fechar");
+    const card = el("div", { class: "laudo-card", role: "dialog", "aria-modal": "true" }, [
+      el("div", { class: "laudo-bar" }, [el("h3", {}), closeBtn]),
+      el("div", { class: "laudo-body" }),
+    ]);
+    pop = el("div", { class: "laudo-pop" });
+    pop.append(card);
+    pop.addEventListener("click", (e) => { if (e.target === pop) closeLaudo(); });
+    document.body.append(pop);
+    document.documentElement.classList.add("zoom-open");
+    if (focusClose) closeBtn.focus();
+  } else if (focusClose) {
+    const closeBtn = pop.querySelector("button");
+    if (closeBtn) closeBtn.focus();
+  }
+  const title = pop.querySelector("h3");
+  title.textContent = exam.name + " · " + exam.date;
+  pop.querySelector(".laudo-card").setAttribute("aria-label", exam.name + ", " + exam.date);
+  const body = pop.querySelector(".laudo-body");
+  body.replaceChildren(...exam.pars.map((text) => el("p", {}, text)));
+  body.scrollTop = 0;
+  markLaudoDates();
+}
+
+function closeLaudo() {
+  const pop = document.querySelector(".laudo-pop");
+  if (!pop && !pinId) return;
+  if (pop) pop.remove();
+  pinId = null;
+  if (!document.querySelector(".zoom")) document.documentElement.classList.remove("zoom-open");
+  markLaudoDates();
+}
+
+function dateHead(item) {
+  return el("span", { class: "date-head" }, [item.label, laudoButton(item.id, "Abrir laudo")]);
+}
+
+function laudoTable(corner, dates, rows, caption) {
+  return el("table", {}, [
+    el("caption", {}, caption),
+    el("thead", {}, el("tr", {}, [
+      el("th", {}, corner),
+      ...dates.map((item) => el("th", {}, dateHead(item))),
+    ])),
+    el("tbody", {}, rows.map((row) => el("tr", {}, row.map((cell) => el("td", {}, cell))))),
+  ]);
+}
+
+function viewOrgans() {
+  const heartDates = [
+    { id: "eco-2024-02-29", label: "29/02/2024" },
+    { id: "eco-2025-08-05", label: "05/08/2025" },
+    { id: "eco-2026-10-14", label: "14/10/2026" },
+  ];
+  const abdDates = [
+    { id: "us-2023-11-06", label: "06/11/2023" },
+    { id: "us-2025-09-05", label: "05/09/2025" },
+    { id: "us-2025-10-04", label: "04/10/2025" },
+    { id: "us-2026-02-25", label: "25/02/2026" },
+    { id: "us-2026-10-14", label: "14/10/2026" },
+  ];
+  const heart = laudoTable("", heartDates, [
+    ["Peso", "10 kg", "12,5 kg", "11,7 kg"],
+    ["Frequência", "152 bpm, sinusal", "139 bpm, regular", "101 bpm, regular"],
+    ["Mitral", "Espessada, insuficiência discreta", "Espessada, refluxo moderado", "Espessada, insuficiência moderada"],
+    ["Tricúspide", "Insuficiência discreta, gradiente 34 mmHg", "Insuficiência leve, 6,48 mmHg", "Insuficiência moderada, 34,3 mmHg"],
+    ["AE/Ao", "1,72", "1,44", "1,55"],
+    ["Encurtamento", "31%", "33,3%", "49%"],
+    ["Ejeção", "60%", "62,7%", "82%"],
+    ["Laudo", "Doença valvar e hipertrofia excêntrica de VE, sem repercussão", "Degenerativa, sem repercussão, baixa chance de hipertensão pulmonar", "Mixomatosa, relaxamento alterado, câmaras preservadas, sugere hipovolemia"],
+  ], "Três ecocardiogramas da Laila. O link ao lado da data abre o texto do laudo.");
+  const abdomen = laudoTable("", abdDates, [
+    ["Baço", "Aumentado, homogêneo", "Acentuado, grosseiro, vasos congestos", "Aumentado, hiperecogênico, rendilhado", "Acentuado, grosseiro", "Aumentado, hiperecogênico, vasos congestos"],
+    ["Fígado", "Dimensões preservadas", "Aumentado, área ecogênica no lobo quadrado ou médio", "Tamanho normal, hipoecogênico", "Aumentado, a mesma área ecogênica", "Aumentado, hipoecogênico, vasos congestos"],
+    ["Vesícula", "Paredes finas", "10 mL, lama densa", "2,5 mL, parede 0,23 cm", "12,7 mL, concreção 3,6 × 1,7 cm", "4,7 mL, parede 0,17 cm, lama"],
+    ["Rins", "Infarto em cunha de 0,66 cm à esquerda", "Cistos à esquerda, pielectasia", "Um cisto à esquerda", "Dois cistos à esquerda", "Pielectasia dos dois lados, cisto à esquerda"],
+    ["Bexiga", "Parede 0,26 cm", "Parede 0,09 cm", "Parede até 0,56 cm, irregular", "Parede 0,19 cm, lisa", "Parede 0,07 cm, lisa"],
+    ["Adrenais", "0,57 e 0,51 cm", "Dentro do porte", "Dentro do porte", "Polos caudais 0,33 e 0,34 cm", "Polos caudais 0,43 e 0,50 cm"],
+    ["Intestino", "Paredes normais", "Jejuno e duodeno espessados", "Cólon e duodeno espessados", "Jejuno e duodeno espessados", "Cólon, jejuno e íleo espessados em trechos"],
+    ["Pâncreas", "—", "—", "—", "—", "Aumentado, 0,90–1,25 cm"],
+  ], "Cinco ultrassons abdominais. Líquido livre discreto junto ao baço só em 14/10/2026. O link ao lado da data abre o texto do laudo.");
+  const infec = simpleTable(
+    ["Data", "Exame", "Resultado"],
+    [
+      ["13/10/2023", "Esfregaço para hemocitozoário", "Negativo"],
+      ["14/10/2023", "Dirofilaria, Ehrlichia, Leishmania, Anaplasma", "Não reagente"],
+      ["27/05/2024", "Pesquisa de hemoparasito", "Ausente"],
+      ["04/09/2025", "qPCR Babesia spp.", "Não detectado"],
+      ["05/09/2025", "qPCR de cinco hemoparasitas", "Todos negativos"],
+      ["08/10/2025", "qPCR, ELISA e RIFI de Leishmania", "Negativo"],
+      ["03/11/2026", "Citologia no sítio do conduto esquerdo", "Paniculite asséptica, sem célula neoplásica"],
+      ["18/11/2026", "Esfregaço para hemocitozoário", "Negativo"],
+      ["26/02/2024", "Cortisol basal / pós-ACTH", "1,53 e 8,76 µg/dL, dentro"],
+      ["09/04/2024", "17-OHP basal / pós-ACTH", "0,61 e 1,49 ng/mL, dentro"],
+      ["23/03/2024", "Histologia das duas orelhas", "Carcinoma ceruminoso bem diferenciado"],
+    ],
+    "Pesquisa de infecção, adrenal e orelhas."
+  );
+  return el("div", { class: "org" }, [
+    el("h3", {}, "Coração"),
+    el("p", { class: "note" }, "O raio-X de 13/10/2026 descreve silhueta cardíaca aumentada."),
+    el("p", { class: "note" }, "O ecocardiograma do dia seguinte mede câmaras preservadas e sugere depleção de volume."),
+    heart,
+    el("h3", {}, "Abdome"),
+    abdomen,
+    el("h3", {}, "Infecção, adrenal e orelhas"),
+    infec,
+  ]);
+}
+
+function viewCorrelacoes() {
+  const regras = simpleTable(
+    ["Quando isto acontece", "O que se repete nas outras colunas", "Vezes"],
+    [
+      ["PPT abaixo de 9 g/dL", "Hemácias entre 6,50 e 7,22 e hemoglobina entre 13,7 e 16,0 em 26/02/2024, 27/05/2024, 05/08/2025 e 04/11/2025. Em 18/11/2026 a PPT é 7,4 com hemoglobina 8,8 e hemácias 3,43", "4 de 5"],
+      ["Hemoglobina abaixo de 10 g/dL", "PPT de 9,4 a 11 em 05/09/2025, 08/09/2025, 13/10/2026 e 27/10/2026. Em 18/11/2026 a PPT é 7,4, dentro de 6–8", "4 de 5"],
+      ["ALT acima de 102 com fosfatase no mesmo dia", "Fosfatase também acima: 1.237 com ALT 105, 221 com 145, 1.158 com 292 e 1.734 com 381. Em 18/11/2026 a ALT é 114 e a fosfatase não foi pedida", "4 de 4"],
+      ["Fosfatase alcalina pedida", "Acima da faixa nas sete medições: 335, 157, 1.237, 221, 1.158, 284 e 1.734", "7 de 7"],
+      ["Albumina de 2,0 g/dL ou menos", "Hemoglobina entre 13,5 e 14,4 em 26/02/2024, 05/08/2025 e 08/10/2025. Em 05/09/2025 a albumina é 1,9 com hemoglobina 5,8", "3 de 4"],
+    ],
+    "Contagem só nas coletas em que os dois marcadores existem.",
+    true
+  );
+  const fa = simpleTable(
+    ["Data", "Fosfatase", "ALT", "GGT", "Albumina", "Hemoglobina"],
+    [
+      ["26/02/2024", "335, acima", "59, na faixa", "—", "2,0, baixa", "13,7"],
+      ["27/05/2024", "157, no teto", "59, na faixa", "—", "—", "16,0"],
+      ["05/09/2025", "1.237, acima", "105, acima", "—", "1,9, baixa", "5,8"],
+      ["08/10/2025", "221, acima", "145, acima", "3, na faixa", "2,0, baixa", "13,5"],
+      ["25/02/2026", "1.158, acima", "292, acima", "29, acima", "2,7, na faixa", "14,5"],
+      ["13/10/2026", "284, acima", "50, na faixa", "—", "2,4, na faixa", "9,7"],
+      ["27/10/2026", "1.734, acima", "381, acima", "—", "2,74, na faixa", "7,9"],
+    ],
+    "As sete dosagens de fosfatase alcalina. O trio ALT, fosfatase e GGT só fecha em 25/02/2026.",
+    true
+  );
+  const anemias = simpleTable(
+    ["", "05/09/2025", "08/09/2025", "13/10/2026", "27/10/2026", "18/11/2026"],
+    [
+      ["Hemoglobina", "5,8", "9,5", "9,7", "7,9", "8,8"],
+      ["Hemácias", "2,47", "3,93", "5,12", "3,21", "3,43"],
+      ["CHCM", "37, acima", "37, acima", "30,5, abaixo", "32,9, na faixa", "32,6, na faixa"],
+      ["PPT", "10,0", "9,8", "11,0", "9,4", "7,4, na faixa"],
+      ["Plaquetas", "55 mil", "110 mil", "280 mil", "320 mil", "128 mil, com agregado"],
+      ["Bastonetes", "342, acima", "238, acima", "86, na faixa", "0", "0"],
+      ["Eosinófilos", "0, abaixo", "0, abaixo", "258", "155", "340"],
+      ["Reticulócitos", "não pedidos", "6,6% e 259.773/µL", "não pedidos", "2,35% e 141.240/µL", "não pedidos"],
+      ["ALT", "105", "não pedida", "50, na faixa", "381", "114"],
+      ["Fosfatase", "1.237", "não pedida", "284", "1.734", "não pedida"],
+      ["Creatinina", "0,8, na faixa", "não pedida", "1,5, no teto", "não pedida", "1,21, na faixa"],
+      ["Albumina", "1,9, baixa", "não pedida", "2,4, na faixa", "2,74, na faixa", "não pedida"],
+      ["Ureia", "50, na faixa", "não pedida", "43, na faixa", "105, acima", "não pedida"],
+    ],
+    "As cinco hemoglobinas abaixo de 10 g/dL. O pacote ao redor muda de uma data para a outra.",
+    true
+  );
+  return el("div", { class: "org" }, [
+    el("h3", {}, "Proteína alta e anemia"),
+    el("p", {}, "Treze coletas. A parcial tira o índice da data."),
+    listaLaudo([
+      "Hemoglobina × PPT: r = −0,48, posto −0,53, parcial −0,43.",
+      "Hemácias × PPT: r = −0,41, posto −0,61, parcial −0,34.",
+      "Sem 18/11/2026, o r da hemoglobina com a PPT sobe para −0,72. Nesse dia a hemoglobina é 8,8 g/dL e a PPT é 7,4 g/dL, dentro de 6–8.",
+      "Nas outras quatro hemoglobinas abaixo de 10, a PPT vai de 9,4 a 11.",
+    ]),
+    el("p", { class: "sub" }, "Creatinina, nove pares"),
+    listaLaudo([
+      "Com a PPT: r = +0,55, posto +0,51, parcial +0,75.",
+      "Com as hemácias o posto é −0,77. A parcial cai para −0,04. Essa ordem acompanha o calendário e some quando se tira o tempo.",
+    ]),
+    regras,
+    el("p", { class: "note" }, "Hemácias, hemoglobina e hematócrito andam juntos por construção (r de 0,96 a 0,98). Segmentados acompanham os leucócitos (r = 0,98)."),
+    el("h3", {}, "Fosfatase é o fundo contínuo"),
+    listaLaudo([
+      "A fosfatase alcalina está acima da faixa nas sete vezes em que foi pedida.",
+      "Nas sete duplas com ALT: r = +0,82, posto +0,60, parcial +0,77.",
+      "Esse r se apoia em 27/10/2026, ALT 381 com fosfatase 1.734. Sem esse dia, o r cai para +0,62.",
+      "Sem 25/02/2026 o r continua +0,81.",
+      "A GGT segue só em duas datas: 3 na faixa em 08/10/2025 e 29 em 25/02/2026.",
+    ]),
+    fa,
+    el("h3", {}, "As cinco anemias"),
+    anemias,
+    el("h3", {}, "O que aparece e não vira regra"),
+    el("p", { class: "sub" }, "Leucócitos"),
+    listaLaudo([
+      "Passam de 16.000 em dois dias: 17.100 em 05/09/2025, com segmentados 13.338, e 18.700 em 08/10/2025, com segmentados 16.269.",
+      "Nas outras onze coletas ficam dentro da faixa.",
+      "Bastonetes acima da faixa só em 05/09/2025 e 08/09/2025.",
+      "Eosinófilos zeram em 05/09, 08/09 e 08/10 de 2025.",
+    ]),
+    el("p", { class: "sub" }, "Plaquetas"),
+    listaLaudo([
+      "55 mil em 05/09/2025, 110 mil em 08/09, 111 mil em 08/10 e 128 mil em 18/11/2026.",
+      "Em 27/10/2026, com hemoglobina 7,9, as plaquetas estão em 320 mil.",
+    ]),
+    el("p", { class: "sub" }, "Ureia"),
+    listaLaudo([
+      "Sai da faixa uma vez: 105 mg/dL em 27/10/2026, teto 60.",
+      "Nas outras seis dosagens fica dentro, inclusive 50 em 05/09/2025, no pior hematócrito.",
+      "O posto com as hemácias é −0,96 em sete pares. Isso não vira regra: seis dos sete valores estão dentro da referência do próprio laudo.",
+    ]),
+    listaLaudo([
+      "O fenobarbital de 9,3 mcg/mL segue sendo a única dosagem abaixo da faixa, em 25/02/2026.",
+      "O baço está aumentado nos cinco ultrassons.",
+    ]),
+    el("p", { class: "note" }, "São treze coletas de sangue. Creatinina, ureia e fosfatase existem em sete ou nove delas."),
+    el("p", { class: "note" }, "Uma coincidência de duas datas não fecha regra. A leitura é o confronto dos laudos, para o veterinário que examina a Laila."),
+  ]);
+}
+
+function lista(items, cls) {
+  return el("ul", cls ? { class: cls } : {}, items.map((t) => el("li", {}, t)));
+}
+
+function listaLaudo(items) {
+  return el("ul", {}, items.map((t) => el("li", {}, withLaudoLinks(t))));
+}
+
+function bloco(titulo, kids) {
+  return el("section", {}, [el("h4", {}, titulo), ...kids]);
+}
+
+function viewPossibilidades() {
+  const baco = simpleTable(
+    ["Data", "Como o laudo descreve o baço"],
+    [
+      ["06/11/2023", "Aumentado, homogêneo"],
+      ["05/09/2025", "Acentuado, grosseiro, vasos congestos"],
+      ["04/10/2025", "Aumentado, hiperecogênico, rendilhado"],
+      ["25/02/2026", "Acentuado, grosseiro"],
+      ["14/10/2026", "Aumentado, hiperecogênico, vasos congestos. Líquido livre discreto junto ao baço, não puncionável"],
+    ],
+    "Cinco ultrassons. Nenhum nomeia nódulo, massa cavitária ou metástase."
+  );
+  const anemias = simpleTable(
+    ["", "05/09/2025", "08/09/2025", "13/10/2026", "27/10/2026", "18/11/2026"],
+    [
+      ["Hemoglobina", "5,8", "9,5", "9,7", "7,9", "8,8"],
+      ["CHCM", "37, acima", "37, acima", "30,5, abaixo", "32,9, na faixa", "32,6, na faixa"],
+      ["PPT", "10,0", "9,8", "11,0", "9,4", "7,4, na faixa"],
+      ["Plaquetas", "55 mil", "110 mil", "280 mil", "320 mil", "128 mil, com agregação"],
+      ["Reticulócitos", "não pedidos", "6,6% e 259.773/µL", "não pedidos", "2,35% e 141.240/µL", "não pedidos"],
+      ["Hemólise no laudo", "não descrita nesta página", "não descrita nesta página", "não descrita nesta página", "Esferócitos, policromasia, plasma hemolisado e lipêmico", "não descrita nesta página"],
+    ],
+    "Cinco hemoglobinas abaixo de 10 g/dL. O pacote muda de uma data para a outra."
+  );
+  const feno = simpleTable(
+    ["Data", "Fenobarbital", "Enzimas do mesmo dia"],
+    [
+      ["20/12/2023", "25 mcg/mL", "Sem painel de enzimas nesta página"],
+      ["25/01/2025", "19 mcg/mL", "Sem painel de enzimas nesta página"],
+      ["25/02/2026", "9,3 mcg/mL, abaixo da faixa", "ALT 291,8, fosfatase 1.157,8, GGT 29"],
+      ["27/10/2026", "Não dosado", "Fosfatase 1.734, ALT 381"],
+    ],
+    "O nível baixo e o pico de fevereiro de 2026 caem no mesmo dia. Não há nível no dia da fosfatase 1.734."
+  );
+  return el("div", { class: "org" }, [
+    el("p", {}, "Os laudos cabem melhor em mais de um processo."),
+    el("p", {}, "O que parece consequência fica debaixo da possibilidade que poderia gerar aquilo. O que não cabe fica marcado como outro processo ou como dado que falta."),
+    el("p", {}, "Isto não é diagnóstico. A conclusão clínica é do veterinário que examina a Laila."),
+
+    el("h3", {}, "1. Doença esplênica infiltrativa, inclusive neoplasia de baço com lesão hepática"),
+    bloco("O que fecha com os laudos", [
+      lista([
+        "O baço está aumentado nos cinco ultrassons, de 06/11/2023 a 14/10/2026.",
+        "A textura muda: homogêneo em 2023, depois grosseiro, com vasos congestos e padrão rendilhado.",
+        "Em 14/10/2026 há líquido livre discreto junto ao baço, não puncionável. O texto associa o baço a inflamatório, infeccioso, infiltrativo ou hemoparasitose.",
+        "O fígado ganha uma área ecogênica no lobo quadrado ou médio em setembro de 2025 e em fevereiro de 2026. O baço já estava aumentado desde 2023.",
+        "Linfoma ou outra infiltração continua possível.",
+      ]),
+      baco,
+    ]),
+    bloco("O que seria consequência, não outro diagnóstico", [
+      el("p", {}, "As anemias, as plaquetas baixas em parte das datas e a área ecogênica do fígado podem ficar debaixo de uma infiltração do baço."),
+      el("p", {}, "O líquido livre é um achado de um dia, junto ao baço, e não um segundo diagnóstico."),
+    ]),
+    bloco("O que não fecha ou ainda não foi medido", [
+      lista([
+        "Nenhum laudo da página nomeia nódulo, massa cavitária ou metástase no baço.",
+        "Hemangiossarcoma costuma ser agudo. Três anos de baço aumentado, sem massa descrita, pesam contra um sarcoma agressivo único desde 2023.",
+        "Metástase é hipótese, não achado. A área do fígado não foi chamada de metástase.",
+        "O baço de novembro de 2023 é anterior ao carcinoma de glândula ceruminosa das orelhas, de 23/03/2024.",
+      ]),
+      el("p", { class: "sub" }, "Amostra de 2026 e infecção"),
+      lista([
+        "A citologia de 03/11/2026, do nódulo de cerca de 8 cm no sítio do conduto esquerdo, é paniculite asséptica, sem célula neoplásica na amostra.",
+        "Essa amostra não afasta tumor em outro órgão e não é amostra de baço.",
+        "As pesquisas de hemoparasita e Leishmania que estão na página foram negativas.",
+        "Negativo não exclui infecção cíclica. O próprio laudo da Pathos diz isso.",
+        "Não há citologia nem histologia de baço no arquivo.",
+      ]),
+    ]),
+
+    el("h3", {}, "2. Anemia hemolítica, problema próprio ou consequência de baço, infecção ou fármaco"),
+    bloco("O que fecha com os laudos", [
+      el("p", { class: "sub" }, "27/10/2026"),
+      lista([
+        "Esferócitos, policromasia e plasma hemolisado e lipêmico, com hemoglobina 7,9 g/dL.",
+        "O índice de reticulócitos de 2,35% é lido como regenerativo. O absoluto de 141.240/µL é lido como regeneração discreta a moderada.",
+        "Nesse dia as plaquetas estão em 320 mil.",
+      ]),
+      el("p", { class: "sub" }, "Outras crises"),
+      lista([
+        "Em 08/09/2025 a hemoglobina é 9,5, com reticulócitos de 259.773/µL, plaquetas de 110 mil e CHCM alto.",
+        "Plaquetas baixas em parte das crises: 55 mil em 05/09/2025, 110 mil em 08/09/2025, 111 mil em 08/10/2025 e 128 mil com agregação em 18/11/2026.",
+        "Isso pode ser um problema próprio ou consequência de baço, infecção ou fármaco. A página não escolhe qual.",
+      ]),
+      anemias,
+    ]),
+    bloco("O que seria consequência, não outro diagnóstico", [
+      lista([
+        "A PPT alta em quatro das cinco hemoglobinas abaixo de 10, a albumina de 1,9 em 05/09/2025, os picos de enzima e a ureia de 105 em 27/10/2026 podem ficar dentro dessas crises.",
+        "Leucócitos de 17.100 com bastonetes de 342 em 05/09/2025, e leucócitos de 18.700 em 08/10/2025, ficam nessas janelas e não viram uma doença à parte.",
+      ]),
+    ]),
+    bloco("O que não fecha ou ainda não foi medido", [
+      el("p", {}, "As cinco anemias não são o mesmo pacote."),
+      lista([
+        "O CHCM está alto em setembro de 2025, baixo em 13/10/2026 e na faixa em 27/10 e 18/11.",
+        "A PPT volta para 7,4, dentro de 6–8, em 18/11/2026, com VCM 78,7 acima da faixa.",
+        "Esferócitos e amostra hemolisada estão escritos no laudo de 27/10/2026. Isso entra como dado e não transforma as outras quatro datas no mesmo processo.",
+        "Reticulócitos não foram pedidos em 05/09/2025, 13/10/2026 e 18/11/2026.",
+      ]),
+      el("p", { class: "sub" }, "Coração, outro processo"),
+      el("p", {}, "Mitral e tricúspide, raio-X de cardiomegalia em 13/10/2026 e eco do dia seguinte com câmaras preservadas e sugestão de hipovolemia. Esse eixo não entra na leitura dos esferócitos."),
+    ]),
+
+    el("h3", {}, "3. Fígado, vesícula e fenobarbital, eixo separado da anemia"),
+    bloco("O que fecha com os laudos", [
+      lista([
+        "A fosfatase alcalina está acima da faixa nas sete medições: 335, 157, 1.237, 221, 1.157,8, 283,7 e 1.734.",
+        "Isso inclui dias com hemoglobina de 13,7, 16,0, 13,5 e 14,5.",
+        "A vesícula tem lama, parede de 0,23 cm em 04/10/2025 e concreção de 3,6 × 1,7 cm em 25/02/2026.",
+        "O fígado tem área ecogênica no lobo quadrado ou médio em setembro de 2025 e fevereiro de 2026.",
+        "Em 14/10/2026 o laudo fala em hepatomegalia, parênquima hipoecogênico e vasos congestos, e sugere hepatopatia congestiva ou aguda.",
+      ]),
+      feno,
+    ]),
+    bloco("O que seria consequência, não outro diagnóstico", [
+      lista([
+        "ALT e GGT, nos dias em que foram pedidas junto da fosfatase, ficam neste eixo.",
+        "O nível de fenobarbital de 9,3 mcg/mL e o pico de ALT 291,8, fosfatase 1.157,8 e GGT 29 são o mesmo dia, 25/02/2026.",
+        "O nível baixo é um dado desse dia.",
+      ]),
+    ]),
+    bloco("O que não fecha ou ainda não foi medido", [
+      lista([
+        "Não há fenobarbital em 27/10/2026, quando a fosfatase chegou a 1.734.",
+        "A GGT existe só em duas datas.",
+        "O laudo de 14/10/2026 aponta o fígado para congestão ou hepatopatia aguda e não chama a área ecogênica de metástase.",
+        "A fosfatase alta também aparece com hemoglobina ainda na faixa. Este eixo não dá conta das crises de anemia sozinho.",
+      ]),
+      el("p", { class: "sub" }, "Adrenal medida, dentro da faixa"),
+      lista([
+        "O cortisol pós-ACTH de 26/02/2024 e a 17-OHP de 09/04/2024 estão dentro da faixa.",
+        "Os polos caudais das adrenais medem 0,33 e 0,34 cm em fevereiro de 2026 e 0,43 e 0,50 cm em 14/10/2026.",
+      ]),
+    ]),
+
+    el("h3", {}, "4. Tireoide, possibilidade não medida"),
+    bloco("O que fecha com os laudos", [
+      lista([
+        "Não há T4, TSH nem outro hormônio tireoidiano nos laudos da página.",
+        "O prontuário cita pedido em 17/10/2026. O resultado não está no arquivo.",
+      ]),
+    ]),
+    bloco("O que seria consequência, não outro diagnóstico", [
+      el("p", {}, "Colesterol, triglicérides, fosfatase e uma anemia leve são o que um hipotireoidismo poderia puxar. Esses itens já têm outro lugar nos laudos."),
+      lista([
+        "Colesterol 406 e triglicérides 205 em 27/10/2026, com plasma lipêmico nesse dia.",
+        "Triglicérides 423 em 16/12/2023, amostra lipêmica, com colesterol 275 dentro da faixa.",
+        "Fosfatase alta em todas as medições, com lama e concreção na vesícula.",
+        "A anemia desta cadela desce a 5,8 e a 7,9 g/dL.",
+      ]),
+    ]),
+    bloco("O que não fecha ou ainda não foi medido", [
+      lista([
+        "Não há valor para confirmar ou afastar.",
+        "Onde os reticulócitos foram contados, 08/09/2025 chega a 259.773/µL.",
+        "Em 27/10/2026 o índice é lido como regenerativo, com esferócitos e amostra hemolisada.",
+        "Esse pacote é grave e diferente da anemia leve esperada na tireoide.",
+        "Enquanto o resultado de 17/10/2026 não estiver no arquivo, a tireoide fica como possibilidade não medida.",
+      ]),
+    ]),
+
+    el("h3", {}, "5. Inflamação intestinal e albumina, processo concomitante"),
+    bloco("O que fecha com os laudos", [
+      el("p", { class: "sub" }, "Parede intestinal"),
+      lista([
+        "Paredes normais em novembro de 2023.",
+        "Espessadas nos quatro ultrassons seguintes: jejuno e duodeno, cólon e duodeno, de novo jejuno e duodeno, e em 14/10/2026 cólon, jejuno e íleo em trechos.",
+        "O pâncreas aparece aumentado só em 14/10/2026, 0,90–1,25 cm.",
+      ]),
+      el("p", { class: "sub" }, "Albumina"),
+      lista([
+        "2,0 com hemoglobina 13,7 em fevereiro de 2024.",
+        "1,40 com hemoglobina 14,4 em 05/08/2025.",
+        "2,0 com hemoglobina 13,5 em 08/10/2025.",
+        "1,9 no dia da hemoglobina 5,8.",
+        "Em 05/08, 05/09 e 08/10 a PPT está acima da faixa daquele laudo no mesmo dia da albumina baixa.",
+        "Em 26/02/2024 a PPT é 8,0, dentro da faixa daquele laudo.",
+      ]),
+    ]),
+    bloco("O que seria consequência, não outro diagnóstico", [
+      el("p", {}, "A albumina baixa nos dias em que a hemoglobina ainda está entre 13,5 e 14,4 fica debaixo do intestino espessado, não debaixo da anemia."),
+      el("p", {}, "A PPT alta nesses dias pode ser o lado da globulina do mesmo recorte de proteínas."),
+    ]),
+    bloco("O que não fecha ou ainda não foi medido", [
+      lista([
+        "Em 18/11/2026 a hemoglobina é 8,8 e a PPT é 7,4, dentro de 6–8.",
+        "A albumina não foi pedida nesse dia.",
+        "Não há biópsia intestinal no arquivo.",
+        "A albumina de 1,9 em 05/09/2025 também cai no dia da anemia mais grave. Esse valor cabe nos dois processos.",
+        "O pâncreas é um achado de uma data.",
+      ]),
+    ]),
+
+    el("h3", {}, "6. Rim senil, concomitante e pequeno diante das crises de anemia"),
+    bloco("O que fecha com os laudos", [
+      el("p", { class: "sub" }, "Ultrassom"),
+      lista([
+        "Infarto em cunha de 0,66 cm à esquerda em novembro de 2023.",
+        "Cistos à esquerda nas datas seguintes.",
+        "Em 14/10/2026, pielectasia dos dois lados, cisto à esquerda e mineralização. Esse laudo fala em nefropatia senil.",
+      ]),
+      el("p", { class: "sub" }, "Sangue"),
+      lista([
+        "A creatinina encosta no teto uma vez, 1,5 mg/dL em 13/10/2026. Nas outras oito dosagens fica dentro da faixa.",
+        "A ureia sai da faixa uma vez, 105 mg/dL em 27/10/2026.",
+        "Em 05/09/2025, no pior hematócrito, a ureia está em 50, dentro de 21–60.",
+      ]),
+    ]),
+    bloco("O que seria consequência, não outro diagnóstico", [
+      el("p", {}, "A creatinina no teto e a ureia de 105 podem ficar debaixo dessa descrição renal crônica."),
+      el("p", {}, "As duas não abrem, nesta página, uma doença renal aguda à parte."),
+    ]),
+    bloco("O que não fecha ou ainda não foi medido", [
+      lista([
+        "A ureia de 105 é o mesmo dia da hemoglobina 7,9, da fosfatase 1.734 e da ALT 381.",
+        "Uma saída da faixa não vira regra.",
+        "Esse quadro renal não dá conta do baço desde 2023, dos esferócitos nem da hemoglobina 5,8.",
+      ]),
+    ]),
+
+    el("h3", {}, "7. Carcinoma de orelha, doença local confirmada na histologia"),
+    bloco("O que fecha com os laudos", [
+      lista([
+        "A histologia das duas orelhas, de 23/03/2024, é carcinoma ceruminoso bem diferenciado.",
+        "A citologia de 03/11/2026 no sítio do conduto esquerdo, nódulo de cerca de 8 cm, é paniculite asséptica, sem célula neoplásica na amostra.",
+      ]),
+    ]),
+    bloco("O que seria consequência, não outro diagnóstico", [
+      el("p", {}, "O nódulo no sítio cirúrgico é o lugar dessa citologia. A leitura fica local."),
+    ]),
+    bloco("O que não fecha ou ainda não foi medido", [
+      lista([
+        "O baço já estava aumentado em 06/11/2023, antes deste carcinoma. Metástase do tumor da orelha não explica esse baço.",
+        "A amostra de 2026 não é o baço. A ausência de célula neoplásica nela deixa os outros órgãos fora desse resultado.",
+        "Nenhum laudo da página liga a histologia da orelha à área do fígado ou ao baço.",
+      ]),
+    ]),
+
+    el("h3", {}, "O que falta no arquivo e mudaria a leitura"),
+    el("ul", {}, [
+      el("li", {}, "Citologia ou histologia de baço."),
+      el("li", {}, "Dosagem de tireoide. O pedido de 17/10/2026 não tem resultado no arquivo."),
+      el("li", {}, "Fenobarbital no dia 27/10/2026."),
+      el("li", {}, "O laudo da ressonância de 15/03/2024, que continua sem texto extraível."),
+    ]),
+    el("p", { class: "note" }, "Isto não é diagnóstico. A conclusão clínica é do veterinário que examina a Laila."),
+  ]);
+}
+
+function simpleTable(headers, rows, caption, linkDates) {
+  const cell = (c) => (linkDates && typeof c === "string" ? withLaudoLinks(c) : c);
+  return el("table", {}, [
+    el("caption", {}, linkDates ? withLaudoLinks(caption) : caption),
+    el("thead", {}, el("tr", {}, headers.map((h) => el("th", {}, cell(h))))),
+    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c) => el("td", {}, cell(c)))))),
+  ]);
+}
+
+document.querySelectorAll("nav.views button").forEach((btn) => {
+  btn.addEventListener("click", () => setView(btn.dataset.view));
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || document.querySelector(".zoom")) return;
+  if (!document.querySelector(".laudo-pop")) return;
+  e.preventDefault();
+  closeLaudo();
+});
+
+render();
+</script>
+</body>
+</html>
